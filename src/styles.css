@@ -48,14 +48,17 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-logo-grey: var(--logo-grey);
+  --color-btn-grey: var(--btn-grey);
+  --color-btn-grey-foreground: var(--btn-grey-foreground);
 }
 
 :root {
   --radius: 1rem;
-  /* Playful cobalt playground with crisp white cards */
-  --background: oklch(0.56 0.2 262);
-  --background-stripe: oklch(0.6 0.19 262);
-  --foreground: oklch(0.99 0 0);
+  /* Clean white playground with falling blooks */
+  --background: oklch(0.995 0 0);
+  --background-stripe: oklch(0.975 0.004 262);
+  --foreground: oklch(0.32 0.02 262);
   --card: oklch(0.995 0 0);
   --card-foreground: oklch(0.28 0.05 262);
   --card-shade: oklch(0.86 0.03 262);
@@ -97,7 +100,24 @@
   --shadow-card: 0 10px 0 var(--card-shade), 0 24px 50px -10px oklch(0.2 0.1 262 / 45%);
   --shadow-button: 0 6px 0 var(--primary-shade);
   --shadow-button-pressed: 0 2px 0 var(--primary-shade);
-  --shadow-logo: 0 5px 0 oklch(0.35 0.15 262);
+  --shadow-logo: 0 5px 0 var(--logo-grey-shade);
+
+  /* Grey logo + grey log-in button */
+  --logo-grey: oklch(0.63 0.008 262);
+  --logo-grey-shade: oklch(0.46 0.01 262);
+  --btn-grey: oklch(0.55 0.01 262);
+  --btn-grey-foreground: oklch(0.99 0 0);
+  --btn-grey-shade: oklch(0.4 0.012 262);
+
+  /* Blook body colours */
+  --blook-1: oklch(0.68 0.16 250);
+  --blook-2: oklch(0.72 0.16 160);
+  --blook-3: oklch(0.66 0.2 12);
+  --blook-4: oklch(0.8 0.16 85);
+  --blook-5: oklch(0.65 0.19 300);
+  --blook-6: oklch(0.74 0.14 200);
+  --blook-eye: oklch(0.99 0 0);
+  --blook-ink: oklch(0.28 0.03 262);
 }
 
 @layer base {
@@ -141,6 +161,42 @@
   }
 }
 
+@utility btn-chunky-grey {
+  box-shadow: 0 6px 0 var(--btn-grey-shade);
+  transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+  &:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+  &:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 var(--btn-grey-shade);
+  }
+}
+
+@keyframes blook-fall {
+  from { transform: translate3d(0, -25vh, 0) rotate(-8deg); }
+  to { transform: translate3d(0, 125vh, 0) rotate(8deg); }
+}
+
+@keyframes blook-sway {
+  0%, 100% { transform: translateX(-16px) rotate(-7deg); }
+  50% { transform: translateX(16px) rotate(7deg); }
+}
+
+@utility blook-fall {
+  animation-name: blook-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@utility blook-sway {
+  animation-name: blook-sway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
 @keyframes playground-drift {
   from { background-position: 0 0; }
   to { background-position: 113px 0; }
@@ -158,4 +214,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bg-playground { animation: none; }
+  .blook-fall { display: none; }
 }
