@@ -1,8 +1,5 @@
 import { useMemo } from "react";
 
-type Look = "plain" | "ears" | "horn";
-
-const LOOKS: Look[] = ["plain", "ears", "horn"];
 const COLOR_SLOTS = 6;
 
 /** Deterministic PRNG so server render and client render match exactly. */
@@ -17,33 +14,18 @@ function mulberry32(seed: number) {
   };
 }
 
-function Blook({ look }: { look: Look }) {
+/** A chunky rounded block with a darker bottom edge, like a 3D tile. */
+function Blook() {
   return (
     <svg viewBox="0 0 100 100" className="h-full w-full" fill="none" aria-hidden="true">
-      {look === "ears" ? (
-        <>
-          <rect x="20" y="0" width="17" height="26" rx="8" fill="currentColor" />
-          <rect x="63" y="0" width="17" height="26" rx="8" fill="currentColor" />
-        </>
-      ) : null}
-      {look === "horn" ? <path d="M50 0 L64 24 L36 24 Z" fill="currentColor" /> : null}
-
-      <rect x="6" y="10" width="88" height="86" rx="28" fill="currentColor" />
-      <circle cx="35" cy="48" r="14" fill="var(--blook-eye)" />
-      <circle cx="65" cy="48" r="14" fill="var(--blook-eye)" />
-      <circle cx="37" cy="50" r="6.5" fill="var(--blook-ink)" />
-      <circle cx="63" cy="50" r="6.5" fill="var(--blook-ink)" />
-      <path
-        d="M40 70 Q50 79 60 70"
-        stroke="var(--blook-ink)"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
+      <rect x="0" y="0" width="100" height="100" rx="12" fill="currentColor" />
+      <rect x="0" y="0" width="100" height="100" rx="12" fill="var(--blook-shade)" />
+      <rect x="0" y="0" width="100" height="84" rx="12" fill="currentColor" />
     </svg>
   );
 }
 
-/** Decorative rain of blooks drifting down the screen. */
+/** Decorative rain of blocks drifting down the screen. */
 export function BlookRain({ count = 20 }: { count?: number }) {
   const blooks = useMemo(() => {
     const rand = mulberry32(20261119);
@@ -54,7 +36,6 @@ export function BlookRain({ count = 20 }: { count?: number }) {
         left: rand() * 96,
         size,
         color: `var(--blook-${1 + Math.floor(rand() * COLOR_SLOTS)})`,
-        look: LOOKS[Math.floor(rand() * LOOKS.length)] ?? "plain",
         duration: 9 + rand() * 11,
         delay: -rand() * 20,
         sway: 3.5 + rand() * 4.5,
@@ -85,7 +66,7 @@ export function BlookRain({ count = 20 }: { count?: number }) {
               animationDuration: `${b.sway}s`,
             }}
           >
-            <Blook look={b.look} />
+            <Blook />
           </div>
         </div>
       ))}
