@@ -8,6 +8,13 @@
       "when": 1795126108678,
       "tag": "0000_create_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795128157353,
+      "tag": "0001_create_market_and_blooks",
+      "breakpoints": true
     }
   ]
 }

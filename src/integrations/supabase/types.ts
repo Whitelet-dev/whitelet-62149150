@@ -14,6 +14,107 @@ export type Database = {
   }
   public: {
     Tables: {
+      blooks: {
+        Row: {
+          box_id: string
+          feature: string
+          hue: number
+          id: string
+          name: string
+          rarity: string
+          sort_order: number
+          weight: number
+        }
+        Insert: {
+          box_id: string
+          feature?: string
+          hue?: number
+          id: string
+          name: string
+          rarity: string
+          sort_order?: number
+          weight: number
+        }
+        Update: {
+          box_id?: string
+          feature?: string
+          hue?: number
+          id?: string
+          name?: string
+          rarity?: string
+          sort_order?: number
+          weight?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blooks_box_id_fkey"
+            columns: ["box_id"]
+            isOneToOne: false
+            referencedRelation: "boxes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      boxes: {
+        Row: {
+          hue: number
+          id: string
+          name: string
+          price: number
+          sort_order: number
+        }
+        Insert: {
+          hue?: number
+          id: string
+          name: string
+          price: number
+          sort_order?: number
+        }
+        Update: {
+          hue?: number
+          id?: string
+          name?: string
+          price?: number
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      player_blooks: {
+        Row: {
+          blook_id: string
+          first_unlocked_at: string
+          quantity: number
+          user_id: string
+        }
+        Insert: {
+          blook_id: string
+          first_unlocked_at?: string
+          quantity?: number
+          user_id: string
+        }
+        Update: {
+          blook_id?: string
+          first_unlocked_at?: string
+          quantity?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_blooks_blook_id_fkey"
+            columns: ["blook_id"]
+            isOneToOne: false
+            referencedRelation: "blooks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_blooks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -35,11 +136,45 @@ export type Database = {
         }
         Relationships: []
       }
+      wallets: {
+        Row: {
+          tokens: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          tokens?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          tokens?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      open_box: {
+        Args: { _box_id: string }
+        Returns: {
+          blook_id: string
+          is_new: boolean
+          tokens_left: number
+        }[]
+      }
       username_available: { Args: { _username: string }; Returns: boolean }
     }
     Enums: {
