@@ -196,9 +196,11 @@ function AuthPage() {
           </label>
 
           {mode !== "forgot" ? (
-            <label className="flex flex-col gap-1">
-              <span className="flex items-center justify-between text-sm font-black">
-                Password
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center justify-between">
+                <label htmlFor="auth-password" className="text-sm font-black">
+                  Password
+                </label>
                 {mode === "login" ? (
                   <button
                     type="button"
@@ -208,8 +210,9 @@ function AuthPage() {
                     Forgot password?
                   </button>
                 ) : null}
-              </span>
+              </div>
               <input
+                id="auth-password"
                 className={inputClass}
                 type="password"
                 value={password}
@@ -218,7 +221,7 @@ function AuthPage() {
                 autoComplete={mode === "signup" ? "new-password" : "current-password"}
                 maxLength={72}
               />
-            </label>
+            </div>
           ) : null}
 
           {error ? (
