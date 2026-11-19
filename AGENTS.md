@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Accounts: Lovable Cloud auth (email/password, Google, Lovable). Usernames live in `public.profiles`, created by the `handle_new_user` trigger from signup metadata; the signup form pre-checks with the `username_available` RPC. Why: usernames are public display handles, never credentials.
+- Signed-in pages live under `src/routes/_authenticated/` (client-only gate redirecting to `/auth`). Why: the session is in browser storage, so SSR can't check it.
+- Username/email/password rules live in `src/lib/auth-schemas.ts` and must match the database `username_format` check. Why: one source for form validation, covered by tests.

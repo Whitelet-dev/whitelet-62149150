@@ -215,3 +215,19 @@
   .bg-playground { animation: none; }
   .blook-fall { display: none; }
 }
+
+/* Google sign-in button — Google's light theme colours are required by their brand rules. */
+:root {
+  --google-btn-bg: #ffffff;
+  --google-btn-border: #747775;
+  --google-btn-text: #1f1f1f;
+}
+
+@utility google-btn {
+  background-color: var(--google-btn-bg);
+  border: 1px solid var(--google-btn-border);
+  color: var(--google-btn-text);
+  &:hover {
+    filter: brightness(0.97);
+  }
+}
