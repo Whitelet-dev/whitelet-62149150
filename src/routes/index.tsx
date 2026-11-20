@@ -40,7 +40,7 @@ function Index() {
         </p>
 
         <Link
-          to={signedIn ? "/play" : "/auth"}
+          to={signedIn ? "/market" : "/auth"}
           className="btn-chunky-grey mt-6 block w-full rounded-2xl bg-btn-grey px-6 py-4 font-display text-2xl text-btn-grey-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-btn-grey/50"
         >
           {signedIn ? "Play" : "Log In"}

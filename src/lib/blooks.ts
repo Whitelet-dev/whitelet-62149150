@@ -1,0 +1,50 @@
+/** Pure helpers for boxes, blooks and rarities (no network, safe to unit test). */
+
+export type Rarity = "uncommon" | "rare" | "epic" | "legendary" | "chroma";
+
+export const RARITY_LABEL: Record<Rarity, string> = {
+  uncommon: "Uncommon",
+  rare: "Rare",
+  epic: "Epic",
+  legendary: "Legendary",
+  chroma: "Chroma",
+};
+
+/** Full class names so Tailwind can see them. */
+export const RARITY_TEXT: Record<Rarity, string> = {
+  uncommon: "text-rarity-uncommon",
+  rare: "text-rarity-rare",
+  epic: "text-rarity-epic",
+  legendary: "text-rarity-legendary",
+  chroma: "text-rarity-chroma",
+};
+
+export const RARITY_BG: Record<Rarity, string> = {
+  uncommon: "bg-rarity-uncommon",
+  rare: "bg-rarity-rare",
+  epic: "bg-rarity-epic",
+  legendary: "bg-rarity-legendary",
+  chroma: "bg-rarity-chroma",
+};
+
+export function asRarity(value: string): Rarity {
+  return value in RARITY_LABEL ? (value as Rarity) : "uncommon";
+}
+
+/** Chance (0–100) of pulling each blook from a box, based on its weight. */
+export function boxOdds<T extends { id: string; weight: number }>(blooks: T[]): Record<string, number> {
+  const total = blooks.reduce((sum, b) => sum + Math.max(0, b.weight), 0);
+  const odds: Record<string, number> = {};
+  for (const b of blooks) odds[b.id] = total > 0 ? (Math.max(0, b.weight) / total) * 100 : 0;
+  return odds;
+}
+
+/** "28%", "4%", "0.9%", "0.1%" */
+export function formatChance(percent: number): string {
+  if (percent >= 10) return `${Math.round(percent)}%`;
+  return `${Number(percent.toFixed(1))}%`;
+}
+
+export function canAfford(tokens: number, price: number): boolean {
+  return tokens >= price;
+}

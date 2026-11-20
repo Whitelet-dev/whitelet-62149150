@@ -12,7 +12,7 @@ export const Route = createFileRoute("/auth")({
   ssr: false,
   beforeLoad: async () => {
     const { data } = await supabase.auth.getSession();
-    if (data.session) throw redirect({ to: "/play" });
+    if (data.session) throw redirect({ to: "/market" });
   },
   head: () => ({
     meta: [
@@ -77,7 +77,7 @@ function AuthPage() {
         );
       }
       if (!data.session) return setError("Account made! Switch to Log In to sign in.");
-      navigate({ to: "/play" });
+      navigate({ to: "/market" });
       return;
     }
 
@@ -95,7 +95,7 @@ function AuthPage() {
         error.message === "Invalid login credentials" ? "Wrong username or password." : error.message,
       );
     }
-    navigate({ to: "/play" });
+    navigate({ to: "/market" });
   }
 
   async function handleProvider(provider: "google" | "lovable") {
@@ -108,7 +108,7 @@ function AuthPage() {
       return;
     }
     if (result.redirected) return;
-    navigate({ to: "/play" });
+    navigate({ to: "/market" });
   }
 
   const title = mode === "signup" ? "Make an account" : "Welcome back!";

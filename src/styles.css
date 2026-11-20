@@ -51,6 +51,11 @@
   --color-logo-grey: var(--logo-grey);
   --color-btn-grey: var(--btn-grey);
   --color-btn-grey-foreground: var(--btn-grey-foreground);
+  --color-rarity-uncommon: var(--rarity-uncommon);
+  --color-rarity-rare: var(--rarity-rare);
+  --color-rarity-epic: var(--rarity-epic);
+  --color-rarity-legendary: var(--rarity-legendary);
+  --color-rarity-chroma: var(--rarity-chroma);
 }
 
 :root {
@@ -117,6 +122,23 @@
   --blook-5: oklch(0.78 0 0);
   --blook-6: oklch(0.83 0 0);
   --blook-shade: oklch(0 0 0 / 0.22);
+
+  /* Collectible blook details */
+  --blook-ink: oklch(0.27 0.02 262);
+  --blook-eye-shine: oklch(1 0 0);
+  --blook-cheek: oklch(0.68 0.16 15 / 0.35);
+  --blook-beak: oklch(0.78 0.16 55);
+  --blook-gold: oklch(0.84 0.16 85);
+  --blook-bow: oklch(0.68 0.2 0);
+  --blook-locked: oklch(0.86 0.005 262);
+  --blook-locked-ink: oklch(0.62 0.01 262);
+
+  /* Rarity colours */
+  --rarity-uncommon: oklch(0.62 0.16 150);
+  --rarity-rare: oklch(0.58 0.17 250);
+  --rarity-epic: oklch(0.55 0.22 300);
+  --rarity-legendary: oklch(0.68 0.17 60);
+  --rarity-chroma: oklch(0.6 0.22 350);
 }
 
 @layer base {
@@ -211,9 +233,32 @@
   animation: pop-in 450ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
+@keyframes box-shake {
+  0%, 100% { transform: rotate(0) scale(1); }
+  15% { transform: rotate(-8deg) scale(1.02); }
+  30% { transform: rotate(8deg) scale(1.04); }
+  45% { transform: rotate(-10deg) scale(1.06); }
+  60% { transform: rotate(10deg) scale(1.08); }
+  75% { transform: rotate(-6deg) scale(1.1); }
+}
+
+@utility animate-box-shake {
+  animation: box-shake 600ms ease-in-out infinite;
+}
+
+@keyframes reveal-glow {
+  0%, 100% { transform: scale(0.9); }
+  50% { transform: scale(1.1); }
+}
+
+@utility animate-reveal-glow {
+  animation: reveal-glow 1.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bg-playground { animation: none; }
   .blook-fall { display: none; }
+  .animate-box-shake, .animate-reveal-glow { animation: none; }
 }
 
 /* Google sign-in button — Google's light theme colours are required by their brand rules. */
