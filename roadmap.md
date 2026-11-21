@@ -1,0 +1,8 @@
+# Roadmap
+
+- [x] Admin panel: give tokens and blooks to yourself or any player
+- [x] Delete the old BaguetteCat7_ account (owner asked)
+- [ ] Owner's new BaguetteCat7_ account becomes admin on sign-up (one-time invite set; waiting: owner signs up again)
+- [x] Browser error after logging out / switching pages (could not reproduce after fixes)
+- [x] Remove leftover test accounts
+- [ ] Badges (waiting: owner will explain how badges should work)

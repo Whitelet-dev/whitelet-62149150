@@ -56,11 +56,28 @@ export const ownedQuery = (userId: string) =>
     },
   });
 
+/** True when this player has the admin role (players can only read their own roles). */
+export const isAdminQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["is-admin", userId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId)
+        .eq("role", "admin")
+        .maybeSingle();
+      if (error) throw error;
+      return !!data;
+    },
+  });
+
 export function ensurePlayerData(queryClient: QueryClient, userId: string) {
   return Promise.all([
     queryClient.ensureQueryData(catalogQuery),
     queryClient.ensureQueryData(profileQuery(userId)),
     queryClient.ensureQueryData(walletQuery(userId)),
     queryClient.ensureQueryData(ownedQuery(userId)),
+    queryClient.ensureQueryData(isAdminQuery(userId)),
   ]);
 }

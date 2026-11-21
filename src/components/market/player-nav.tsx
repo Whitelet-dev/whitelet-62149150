@@ -1,17 +1,18 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useRouteContext } from "@tanstack/react-router";
-import { Coins, LogOut, Sparkles, Store } from "lucide-react";
+import { Coins, LogOut, ShieldCheck, Sparkles, Store } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
-import { profileQuery, walletQuery } from "@/lib/player-queries";
+import { isAdminQuery, profileQuery, walletQuery } from "@/lib/player-queries";
 
 const tabClass =
-  "flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 font-display text-lg transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-btn-grey/40 sm:flex-none";
+  "flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2 font-display text-base transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-btn-grey/40 sm:flex-none sm:gap-2 sm:px-4 sm:text-lg";
 
 export function PlayerNav() {
   const { user } = useRouteContext({ from: "/_authenticated" });
   const { data: tokens } = useSuspenseQuery(walletQuery(user.id));
   const { data: profile } = useSuspenseQuery(profileQuery(user.id));
+  const { data: isAdmin } = useSuspenseQuery(isAdminQuery(user.id));
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -29,7 +30,7 @@ export function PlayerNav() {
           Whitelet
         </Link>
 
-        <nav aria-label="Player menu" className="order-last flex w-full gap-2 sm:order-none sm:w-auto">
+        <nav aria-label="Player menu" className="order-last flex w-full gap-1 sm:order-none sm:w-auto sm:gap-2">
           <Link
             to="/market"
             className={tabClass}
@@ -46,6 +47,16 @@ export function PlayerNav() {
           >
             <Sparkles className="h-5 w-5" aria-hidden="true" /> Blooks
           </Link>
+          {isAdmin && (
+            <Link
+              to="/admin"
+              className={tabClass}
+              activeProps={{ className: "bg-btn-grey text-btn-grey-foreground" }}
+              inactiveProps={{ className: "text-muted-foreground hover:bg-secondary" }}
+            >
+              <ShieldCheck className="h-5 w-5" aria-hidden="true" /> Admin
+            </Link>
+          )}
         </nav>
 
         <div className="ml-auto flex items-center gap-2">

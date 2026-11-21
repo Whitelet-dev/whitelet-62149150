@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedBlooksRouteImport } from './routes/_authenticated/blooks'
 import { Route as AuthenticatedMarketRouteImport } from './routes/_authenticated/market'
 import { Route as AuthenticatedPlayRouteImport } from './routes/_authenticated/play'
@@ -29,6 +30,11 @@ const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedBlooksRoute = AuthenticatedBlooksRouteImport.update({
   id: '/blooks',
@@ -49,6 +55,7 @@ const AuthenticatedPlayRoute = AuthenticatedPlayRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/blooks': typeof AuthenticatedBlooksRoute
   '/market': typeof AuthenticatedMarketRoute
   '/play': typeof AuthenticatedPlayRoute
@@ -56,6 +63,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/blooks': typeof AuthenticatedBlooksRoute
   '/market': typeof AuthenticatedMarketRoute
   '/play': typeof AuthenticatedPlayRoute
@@ -65,20 +73,22 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/blooks': typeof AuthenticatedBlooksRoute
   '/_authenticated/market': typeof AuthenticatedMarketRoute
   '/_authenticated/play': typeof AuthenticatedPlayRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/blooks' | '/market' | '/play'
+  fullPaths: '/' | '/auth' | '/admin' | '/blooks' | '/market' | '/play'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/blooks' | '/market' | '/play'
+  to: '/' | '/auth' | '/admin' | '/blooks' | '/market' | '/play'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/_authenticated/admin'
     | '/_authenticated/blooks'
     | '/_authenticated/market'
     | '/_authenticated/play'
@@ -113,6 +123,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/blooks': {
       id: '/_authenticated/blooks'
       path: '/blooks'
@@ -138,12 +155,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedBlooksRoute: typeof AuthenticatedBlooksRoute
   AuthenticatedMarketRoute: typeof AuthenticatedMarketRoute
   AuthenticatedPlayRoute: typeof AuthenticatedPlayRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedBlooksRoute: AuthenticatedBlooksRoute,
   AuthenticatedMarketRoute: AuthenticatedMarketRoute,
   AuthenticatedPlayRoute: AuthenticatedPlayRoute,

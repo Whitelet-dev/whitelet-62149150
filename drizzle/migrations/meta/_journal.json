@@ -15,6 +15,20 @@
       "when": 1795128157353,
       "tag": "0001_create_market_and_blooks",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795284938371,
+      "tag": "0002_admin_roles_and_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795285030082,
+      "tag": "0003_pending_admin_invites",
+      "breakpoints": true
     }
   ]
 }

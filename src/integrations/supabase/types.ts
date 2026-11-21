@@ -79,6 +79,21 @@ export type Database = {
         }
         Relationships: []
       }
+      pending_admins: {
+        Row: {
+          created_at: string
+          username: string
+        }
+        Insert: {
+          created_at?: string
+          username: string
+        }
+        Update: {
+          created_at?: string
+          username?: string
+        }
+        Relationships: []
+      }
       player_blooks: {
         Row: {
           blook_id: string
@@ -136,6 +151,27 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       wallets: {
         Row: {
           tokens: number
@@ -167,6 +203,28 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_give_blook: {
+        Args: { _blook_id: string; _quantity: number; _username: string }
+        Returns: {
+          blook_name: string
+          player_username: string
+          quantity_now: number
+        }[]
+      }
+      admin_give_tokens: {
+        Args: { _amount: number; _username: string }
+        Returns: {
+          player_username: string
+          tokens_now: number
+        }[]
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       open_box: {
         Args: { _box_id: string }
         Returns: {
@@ -178,7 +236,7 @@ export type Database = {
       username_available: { Args: { _username: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -305,6 +363,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin"],
+    },
   },
 } as const
