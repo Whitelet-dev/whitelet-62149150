@@ -8,8 +8,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { firstError, logInSchema, signUpSchema, usernameToEmail } from "@/lib/auth-schemas";
 
+type Mode = "login" | "signup";
+
 export const Route = createFileRoute("/auth")({
   ssr: false,
+  validateSearch: (search: Record<string, unknown>): { mode?: Mode } =>
+    search["mode"] === "signup" ? { mode: "signup" } : {},
   beforeLoad: async () => {
     const { data } = await supabase.auth.getSession();
     if (data.session) throw redirect({ to: "/market" });
@@ -27,14 +31,13 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-type Mode = "login" | "signup";
-
 const inputClass =
   "w-full rounded-2xl border-2 border-input bg-background px-4 py-3 font-semibold text-foreground placeholder:text-muted-foreground focus-visible:border-btn-grey focus-visible:outline-none";
 
 function AuthPage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<Mode>("login");
+  const search = Route.useSearch();
+  const [mode, setMode] = useState<Mode>(search.mode ?? "login");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
