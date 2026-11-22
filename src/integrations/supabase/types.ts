@@ -174,16 +174,19 @@ export type Database = {
       }
       wallets: {
         Row: {
+          last_tap_at: string | null
           tokens: number
           updated_at: string
           user_id: string
         }
         Insert: {
+          last_tap_at?: string | null
           tokens?: number
           updated_at?: string
           user_id: string
         }
         Update: {
+          last_tap_at?: string | null
           tokens?: number
           updated_at?: string
           user_id?: string
@@ -231,6 +234,13 @@ export type Database = {
           blook_id: string
           is_new: boolean
           tokens_left: number
+        }[]
+      }
+      tap_for_tokens: {
+        Args: never
+        Returns: {
+          earned: number
+          tokens_now: number
         }[]
       }
       username_available: { Args: { _username: string }; Returns: boolean }

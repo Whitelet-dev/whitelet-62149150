@@ -1,10 +1,12 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Heart } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Coins, Heart } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { BlookRain } from "@/components/blook-rain";
 import { supabase } from "@/integrations/supabase/client";
+import { walletQuery } from "@/lib/player-queries";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -32,11 +34,12 @@ function comingSoon() {
 }
 
 function Index() {
-  const [signedIn, setSignedIn] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  const signedIn = userId !== null;
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => setSignedIn(!!session));
+    supabase.auth.getSession().then(({ data }) => setUserId(data.session?.user.id ?? null));
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => setUserId(session?.user.id ?? null));
     return () => sub.subscription.unsubscribe();
   }, []);
 
@@ -105,16 +108,7 @@ function Index() {
 
       {/* Bottom-right tray */}
       <div className="relative z-10 flex items-end justify-end gap-1 p-3 sm:absolute sm:bottom-0 sm:right-0">
-        <button
-          type="button"
-          onClick={comingSoon}
-          aria-label="About Whitelet"
-          className="menu-btn flex h-12 w-12 items-center justify-center rounded-md [--menu-depth:4px]"
-        >
-          <span className="text-logo-white text-3xl" aria-hidden="true">
-            W
-          </span>
-        </button>
+        <CoinTile userId={userId} />
         <button type="button" onClick={comingSoon} className={`${smallButton} w-[5.5rem] py-2 text-sm`}>
           Credits
         </button>
@@ -131,5 +125,72 @@ function Index() {
         </button>
       </div>
     </main>
+  );
+}
+
+type Pop = { id: number; amount: number };
+
+/** The W tile: spins on every tap and gives signed-in players 1–5 tokens. */
+function CoinTile({ userId }: { userId: string | null }) {
+  const queryClient = useQueryClient();
+  const [turns, setTurns] = useState(0);
+  const [pops, setPops] = useState<Pop[]>([]);
+  const nextPop = useRef(0);
+  const { data: tokens } = useQuery({ ...walletQuery(userId ?? ""), enabled: userId !== null });
+
+  async function handleTap() {
+    setTurns((t) => t + 1);
+    if (!userId) {
+      toast("Log in to collect coins!");
+      return;
+    }
+    const { data, error } = await supabase.rpc("tap_for_tokens");
+    const row = data?.[0];
+    if (error || !row) {
+      toast.error("Couldn't collect coins. Try again.");
+      return;
+    }
+    queryClient.setQueryData(walletQuery(userId).queryKey, row.tokens_now);
+    if (row.earned > 0) {
+      const id = nextPop.current++;
+      setPops((p) => [...p, { id, amount: row.earned }]);
+      window.setTimeout(() => setPops((p) => p.filter((x) => x.id !== id)), 900);
+    }
+  }
+
+  return (
+    <div className="relative flex flex-col items-center gap-1">
+      {userId !== null && tokens !== undefined && (
+        <span
+          className="flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 font-display text-sm text-primary-foreground"
+          aria-live="polite"
+          aria-label={`${tokens} tokens`}
+        >
+          <Coins className="h-4 w-4" aria-hidden="true" />
+          {tokens.toLocaleString()}
+        </span>
+      )}
+      {pops.map((p) => (
+        <span
+          key={p.id}
+          aria-hidden="true"
+          className="animate-float-up text-outline pointer-events-none absolute -top-2 left-1/2 font-display text-2xl"
+        >
+          +{p.amount}
+        </span>
+      ))}
+      <div className="transition-transform duration-500 ease-out" style={{ transform: `rotate(${turns * 360}deg)` }}>
+        <button
+          type="button"
+          onClick={handleTap}
+          aria-label={userId ? "Tap for coins" : "Tap for coins (log in first)"}
+          className="menu-btn flex h-12 w-12 items-center justify-center rounded-md [--menu-depth:4px]"
+        >
+          <span className="text-logo-white text-3xl" aria-hidden="true">
+            W
+          </span>
+        </button>
+      </div>
+    </div>
   );
 }
