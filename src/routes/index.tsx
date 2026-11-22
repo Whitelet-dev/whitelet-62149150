@@ -1,6 +1,6 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Coins, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -136,7 +136,6 @@ function CoinTile({ userId }: { userId: string | null }) {
   const [turns, setTurns] = useState(0);
   const [pops, setPops] = useState<Pop[]>([]);
   const nextPop = useRef(0);
-  const { data: tokens } = useQuery({ ...walletQuery(userId ?? ""), enabled: userId !== null });
 
   async function handleTap() {
     setTurns((t) => t + 1);
@@ -159,17 +158,7 @@ function CoinTile({ userId }: { userId: string | null }) {
   }
 
   return (
-    <div className="relative flex flex-col items-center gap-1">
-      {userId !== null && tokens !== undefined && (
-        <span
-          className="flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 font-display text-sm text-primary-foreground"
-          aria-live="polite"
-          aria-label={`${tokens} tokens`}
-        >
-          <Coins className="h-4 w-4" aria-hidden="true" />
-          {tokens.toLocaleString()}
-        </span>
-      )}
+    <div className="relative flex flex-col items-center">
       {pops.map((p) => (
         <span
           key={p.id}
