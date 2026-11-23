@@ -7,6 +7,7 @@
 @theme inline {
   --font-display: "Titan One", system-ui, sans-serif;
   --font-sans: "Nunito", system-ui, sans-serif;
+  --font-scratch: "Open Sans", Arimo, Helvetica, Arial, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -54,6 +55,7 @@
   --color-panel-edge-soft: var(--panel-edge-soft);
   --color-menu-btn: var(--menu-btn);
   --color-menu-ink: var(--menu-ink);
+  --color-scratch-ink: var(--scratch-ink);
   --color-btn-grey: var(--btn-grey);
   --color-btn-grey-foreground: var(--btn-grey-foreground);
   --color-rarity-uncommon: var(--rarity-uncommon);
@@ -138,18 +140,26 @@
   --blook-locked: oklch(0.86 0.005 262);
   --blook-locked-ink: oklch(0.62 0.01 262);
 
-  /* Home screen side panel */
-  --panel: oklch(0.91 0 0);
-  --panel-edge: oklch(0.3 0 0);
-  --panel-edge-soft: oklch(0.82 0 0);
-  --menu-btn: oklch(0.85 0 0);
-  --menu-btn-line: oklch(0.45 0 0);
-  --menu-btn-shade: oklch(0.66 0 0);
+  /* Home screen (matches the owner's Scratch title screen) */
+  --panel: oklch(0.925 0 0);
+  --panel-edge: oklch(0.34 0 0);
+  --panel-edge-line: oklch(0.61 0 0);
+  --panel-edge-soft: oklch(0.935 0 0);
+  --menu-btn: oklch(0.882 0 0);
+  --menu-btn-line: oklch(0.24 0 0);
+  --menu-btn-shade: oklch(0.683 0 0);
+  --menu-btn-soft: oklch(0 0 0 / 0.2);
   --menu-text: oklch(1 0 0);
-  --menu-ink: oklch(0.3 0 0);
-  --menu-ink-soft: oklch(0.45 0 0 / 0.6);
-  --logo-white: oklch(1 0 0);
-  --logo-white-edge: oklch(0.78 0 0);
+  --menu-ink: oklch(0.44 0 0);
+  --scratch-ink: oklch(0.13 0 0);
+  --logo-white: oklch(0.979 0 0);
+  --logo-white-edge: oklch(0.77 0 0);
+  --tile-top: oklch(0.99 0 0);
+  --tile-bottom: oklch(0.93 0 0);
+  --tile-grid: oklch(0.82 0 0 / 0.6);
+  --tile-shade: oklch(0.76 0 0);
+  --tile-ink: oklch(0.43 0 0);
+  --tile-ink-shade: oklch(0.3 0 0);
 
   /* Rarity colours */
   --rarity-uncommon: oklch(0.62 0.16 150);
@@ -177,45 +187,88 @@
   animation: playground-drift 6s linear infinite;
 }
 
-@utility text-logo-white {
+/* Scratch-stage units: 1 --u = one pixel of the owner's 945x708 Scratch screenshot. */
+@utility scratch-stage {
+  --u: min(calc(100vw / 945), calc(100dvh / 708));
+  @media (orientation: portrait) {
+    --u: min(calc(100vw / 560), calc(100dvh / 708));
+  }
+}
+
+@utility scratch-logo {
   font-family: var(--font-display);
   color: var(--logo-white);
-  letter-spacing: 0.02em;
+  line-height: 1;
   text-shadow:
-    -2px -2px 0 var(--logo-white-edge),
-    2px -2px 0 var(--logo-white-edge),
-    -2px 2px 0 var(--logo-white-edge),
-    2px 2px 0 var(--logo-white-edge),
-    0 7px 0 var(--logo-white-edge);
+    -0.015em 0.03em 0 var(--logo-white-edge),
+    -0.03em 0.06em 0 var(--logo-white-edge),
+    -0.04em 0.085em 0 var(--logo-white-edge);
 }
 
-@utility text-outline {
+@utility scratch-text {
   color: var(--menu-text);
   text-shadow:
-    -1.5px -1.5px 0 var(--menu-ink),
-    1.5px -1.5px 0 var(--menu-ink),
-    -1.5px 1.5px 0 var(--menu-ink),
-    1.5px 1.5px 0 var(--menu-ink),
-    0 4px 0 var(--menu-ink-soft);
+    -0.02em 0.02em 0 var(--menu-ink),
+    -0.035em 0.045em 0 var(--menu-ink),
+    -0.045em 0.07em 0 var(--menu-ink),
+    -0.05em 0.09em 0 var(--menu-ink);
 }
 
-@utility menu-btn {
+@utility scratch-ink {
+  color: var(--scratch-ink);
+  text-shadow: 0 0 1px var(--menu-ink);
+}
+
+/* Flat Scratch-style 3D button: face, thin outline, darker strip underneath, soft shadow. */
+@utility scratch-btn {
+  --depth: calc(var(--u, 1px) * 4);
+  --soft: calc(var(--u, 1px) * 10);
+  --lift: calc(var(--depth) - var(--press, 0px));
   background-color: var(--menu-btn);
-  border-top: 1px solid var(--menu-btn-line);
-  border-bottom: 1px solid var(--menu-btn-line);
-  box-shadow: 0 var(--menu-depth, 10px) 0 var(--menu-btn-shade);
-  transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+  border: 1px solid var(--menu-btn-line);
+  border-bottom: 0;
+  box-shadow:
+    0 1px 0 var(--menu-btn-line),
+    0 calc(var(--lift) + 1px) 0 var(--menu-btn-shade),
+    0 calc(var(--lift) + 2px) 0 var(--menu-btn-line),
+    0 calc(var(--lift) + var(--soft) / 2) var(--soft) 0 var(--menu-btn-soft);
+  transition: transform 90ms ease, box-shadow 90ms ease, filter 90ms ease;
   &:hover {
     filter: brightness(1.04);
   }
   &:active {
-    transform: translateY(calc(var(--menu-depth, 10px) * 0.6));
-    box-shadow: 0 calc(var(--menu-depth, 10px) * 0.4) 0 var(--menu-btn-shade);
+    --press: calc(var(--depth) * 0.6);
+    transform: translateY(var(--press));
   }
   &:focus-visible {
-    outline: 3px solid var(--menu-ink);
+    outline: 3px solid var(--scratch-ink);
     outline-offset: 2px;
   }
+}
+
+/* The little W tile: light face with a faint diamond grid and a grey base. */
+@utility scratch-tile {
+  background-color: var(--tile-bottom);
+  background-image:
+    repeating-linear-gradient(45deg, transparent 0 calc(var(--u, 1px) * 9), var(--tile-grid) calc(var(--u, 1px) * 9) calc(var(--u, 1px) * 10)),
+    repeating-linear-gradient(-45deg, transparent 0 calc(var(--u, 1px) * 9), var(--tile-grid) calc(var(--u, 1px) * 9) calc(var(--u, 1px) * 10)),
+    linear-gradient(to bottom, var(--tile-top), var(--tile-bottom));
+  border-radius: calc(var(--u, 1px) * 4);
+  box-shadow: 0 calc(var(--u, 1px) * 5) 0 var(--tile-shade);
+  transition: transform 90ms ease, filter 90ms ease;
+  &:hover {
+    filter: brightness(1.03);
+  }
+  &:focus-visible {
+    outline: 3px solid var(--scratch-ink);
+    outline-offset: 2px;
+  }
+}
+
+@utility scratch-tile-ink {
+  font-family: var(--font-display);
+  color: var(--tile-ink);
+  text-shadow: 0 0.06em 0 var(--tile-ink-shade);
 }
 
 @utility shadow-card {

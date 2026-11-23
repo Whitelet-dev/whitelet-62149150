@@ -22,15 +22,32 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const SLANT = "[clip-path:polygon(0_0,92%_0,100%_100%,0_100%)] sm:[clip-path:polygon(0_0,82%_0,100%_100%,0_100%)]";
+/** Sizes are pixels from the owner's 945x708 Scratch screenshot, scaled to the screen. */
+const u = (n: number) => `calc(var(--u) * ${n})`;
 
-const bigButton = "menu-btn text-outline block w-full px-5 py-2.5 text-left text-3xl font-black tracking-tight sm:text-4xl lg:text-5xl";
-const smallButton = "menu-btn text-outline rounded-sm px-2 py-1 text-[11px] font-black [--menu-depth:4px]";
+/** The panel's diagonal edge leans the same way as the Scratch screen. */
+const SKEW = "skewX(8.76deg)";
+const OFFSCREEN = "1000px";
+const PANEL_WIDTH = 416;
+
+const bigButton = "scratch-btn scratch-text block w-full whitespace-nowrap text-left font-scratch font-extrabold tracking-[-0.075em]";
+const smallButton = "scratch-btn scratch-text flex items-center justify-center whitespace-nowrap font-scratch font-extrabold tracking-[-0.07em]";
 
 const NEWS = ["The Market is open — spend tokens on boxes!", "Collect them all on the Blooks page.", "More games are coming soon."];
 
 function comingSoon() {
   toast("Coming soon!");
+}
+
+/** One skewed band behind the panel (dark edge, grey line, soft glow). */
+function EdgeBand({ extra, className }: { extra: number; className: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`absolute inset-y-0 origin-top-left ${className}`}
+      style={{ left: `-${OFFSCREEN}`, width: `calc(${OFFSCREEN} + ${u(PANEL_WIDTH + extra)})`, transform: SKEW }}
+    />
+  );
 }
 
 function Index() {
@@ -43,86 +60,130 @@ function Index() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
+  const big = { height: u(66), paddingLeft: u(18), paddingBottom: u(16), fontSize: u(43), ["--depth" as string]: u(11), ["--soft" as string]: u(24) };
+
   return (
-    <main className="relative min-h-screen overflow-hidden bg-background">
+    <main className="scratch-stage relative h-dvh overflow-hidden bg-background">
       <BlookRain />
 
-      {/* Slanted side panel with a dark edge and a soft shadow band */}
-      <div className="relative z-10 flex min-h-screen w-full flex-col sm:w-[min(560px,60vw)]">
-        <div aria-hidden="true" className={`absolute inset-y-0 left-0 w-[calc(100%+40px)] bg-panel-edge-soft ${SLANT}`} />
-        <div aria-hidden="true" className={`absolute inset-y-0 left-0 w-[calc(100%+12px)] bg-panel-edge ${SLANT}`} />
+      {/* Slanted grey panel: soft glow, dark edge, thin grey line, then the panel itself */}
+      <div className="absolute inset-y-0 left-0 z-10">
+        <EdgeBand extra={29} className="bg-gradient-to-r from-panel-edge-soft from-[calc(100%-var(--u)*12)] to-transparent" />
+        <EdgeBand extra={17} className="bg-panel-edge" />
+        <EdgeBand extra={5} className="bg-panel-edge-line" />
 
-        <div className={`relative flex min-h-screen w-full flex-col bg-panel pb-3 ${SLANT}`}>
-          <header className="px-6 pt-5 sm:px-8">
-            <h1 className="text-logo-white text-6xl sm:text-7xl">Whitelet</h1>
-            <p className="mt-2 max-w-[8rem] text-2xl font-black leading-tight text-foreground">Knock&#8209;off of Blooket</p>
-          </header>
+        <div
+          className="absolute inset-y-0 origin-top-left overflow-hidden bg-panel"
+          style={{ left: `-${OFFSCREEN}`, width: `calc(${OFFSCREEN} + ${u(PANEL_WIDTH)})`, transform: SKEW }}
+        >
+          {/* Undo the skew so the contents stand upright; the panel still clips them on the slant */}
+          <div
+            className="absolute inset-y-0 left-0 origin-top-left"
+            style={{ width: `calc(${OFFSCREEN} + ${u(760)})`, paddingLeft: OFFSCREEN, transform: "skewX(-8.76deg)" }}
+          >
+            <div className="relative h-full">
+              <header>
+                <h1 className="scratch-logo absolute whitespace-nowrap" style={{ left: u(28), top: u(14), fontSize: u(81) }}>
+                  Whitelet
+                </h1>
+                <p
+                  className="scratch-ink absolute font-scratch font-bold tracking-[-0.04em]"
+                  style={{ left: u(36), top: u(97), width: u(112), fontSize: u(25), lineHeight: u(29) }}
+                >
+                  Knock&#8209;off of Blooket
+                </p>
+              </header>
 
-          <nav aria-label="Main menu" className="mt-3 flex flex-col gap-5">
-            {signedIn ? (
-              <Link to="/market" className={bigButton}>
-                Play
-              </Link>
-            ) : (
-              <>
-                <Link to="/auth" search={{ mode: "signup" }} className={bigButton}>
-                  Create an Account
-                </Link>
-                <Link to="/auth" className={bigButton}>
-                  Log In
-                </Link>
-              </>
-            )}
-            <button type="button" onClick={comingSoon} className={bigButton}>
-              See Updates/News
-            </button>
-          </nav>
+              <nav aria-label="Main menu" className="absolute inset-x-0 flex flex-col" style={{ top: u(189), gap: u(14) }}>
+                {signedIn ? (
+                  <Link to="/market" className={bigButton} style={big}>
+                    Play
+                  </Link>
+                ) : (
+                  <>
+                    <Link to="/auth" search={{ mode: "signup" }} className={bigButton} style={{ ...big, paddingLeft: u(10) }}>
+                      Create an Account
+                    </Link>
+                    <Link to="/auth" className={bigButton} style={big}>
+                      Log In
+                    </Link>
+                  </>
+                )}
+                <button type="button" onClick={comingSoon} className={bigButton} style={big}>
+                  See Updates/News
+                </button>
+              </nav>
 
-          <section aria-labelledby="short-news" className="mt-8 px-6 sm:px-9">
-            <h2 id="short-news" className="text-xl font-black text-foreground">
-              Short News:
-            </h2>
-            <ul className="mt-1 space-y-1 pr-16 font-bold text-foreground">
-              {NEWS.map((item) => (
-                <li key={item} className="flex gap-2">
-                  <span aria-hidden="true" className="font-black">*</span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </section>
+              <section
+                aria-labelledby="short-news"
+                className="scratch-ink absolute font-scratch font-bold"
+                style={{ left: u(34), top: signedIn ? u(374) : u(452), width: u(400) }}
+              >
+                <h2 id="short-news" className="tracking-[-0.04em]" style={{ fontSize: u(22), lineHeight: u(28) }}>
+                  Short News:
+                </h2>
+                <ul style={{ fontSize: u(17), lineHeight: u(25) }}>
+                  {NEWS.map((item) => (
+                    <li key={item} className="flex" style={{ gap: u(8) }}>
+                      <span aria-hidden="true" className="font-extrabold">
+                        *
+                      </span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </section>
 
-          <footer className="mt-auto pt-8">
-            <div className="flex gap-1.5">
-              <button type="button" onClick={comingSoon} className={smallButton}>
-                Downgrade to Starter
-              </button>
-              <button type="button" onClick={comingSoon} className={smallButton}>
-                Upgrade to Plus
-              </button>
+              <footer className="absolute left-0" style={{ bottom: u(4) }}>
+                <div className="flex" style={{ gap: u(5), marginBottom: u(10) }}>
+                  <button
+                    type="button"
+                    onClick={comingSoon}
+                    className={smallButton}
+                    style={{ width: u(122), height: u(30), fontSize: u(12) }}
+                  >
+                    Downgrade to Starter
+                  </button>
+                  <button
+                    type="button"
+                    onClick={comingSoon}
+                    className={smallButton}
+                    style={{ width: u(122), height: u(30), fontSize: u(16) }}
+                  >
+                    Upgrade to Plus
+                  </button>
+                </div>
+                <p className="scratch-ink whitespace-nowrap font-scratch font-bold tracking-[-0.03em]" style={{ fontSize: u(16), lineHeight: u(18) }}>
+                  Copyright ©2026 LLC. Whitelet
+                </p>
+              </footer>
             </div>
-            <p className="mt-2 text-sm font-black text-foreground">Copyright ©2026 LLC. Whitelet</p>
-          </footer>
+          </div>
         </div>
       </div>
 
       {/* Bottom-right tray */}
-      <div className="relative z-10 flex items-end justify-end gap-1 p-3 sm:absolute sm:bottom-0 sm:right-0">
-        <CoinTile userId={userId} />
-        <button type="button" onClick={comingSoon} className={`${smallButton} w-[5.5rem] py-2 text-sm`}>
-          Credits
-        </button>
-        <button type="button" onClick={comingSoon} className={`${smallButton} w-[5.5rem] py-2 text-sm`}>
-          Request
-        </button>
-        <button
-          type="button"
-          onClick={comingSoon}
-          aria-label="Favorite"
-          className={`${smallButton} flex h-9 w-10 items-center justify-center`}
-        >
-          <Heart className="h-5 w-5 text-menu-ink" aria-hidden="true" />
-        </button>
+      <div className="absolute bottom-0 right-0 z-10 flex items-end">
+        <div style={{ marginRight: u(15), marginBottom: u(6) }}>
+          <CoinTile userId={userId} />
+        </div>
+        <div className="flex" style={{ gap: u(2), marginBottom: u(13) }}>
+          <button type="button" onClick={comingSoon} className={smallButton} style={{ width: u(89), height: u(29), fontSize: u(15) }}>
+            Credits
+          </button>
+          <button type="button" onClick={comingSoon} className={smallButton} style={{ width: u(89), height: u(29), fontSize: u(15) }}>
+            Request
+          </button>
+          <button
+            type="button"
+            onClick={comingSoon}
+            aria-label="Favorite"
+            className={smallButton}
+            style={{ width: u(46), height: u(29) }}
+          >
+            <Heart className="text-scratch-ink" style={{ width: u(22), height: u(22) }} strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </main>
   );
@@ -163,7 +224,8 @@ function CoinTile({ userId }: { userId: string | null }) {
         <span
           key={p.id}
           aria-hidden="true"
-          className="animate-float-up text-outline pointer-events-none absolute -top-2 left-1/2 font-display text-2xl"
+          className="animate-float-up scratch-text pointer-events-none absolute left-1/2 font-display"
+          style={{ top: u(-12), fontSize: u(26) }}
         >
           +{p.amount}
         </span>
@@ -173,9 +235,10 @@ function CoinTile({ userId }: { userId: string | null }) {
           type="button"
           onClick={handleTap}
           aria-label={userId ? "Tap for coins" : "Tap for coins (log in first)"}
-          className="menu-btn flex h-12 w-12 items-center justify-center rounded-md [--menu-depth:4px]"
+          className="scratch-tile flex items-center justify-center"
+          style={{ width: u(48), height: u(43) }}
         >
-          <span className="text-logo-white text-3xl" aria-hidden="true">
+          <span className="scratch-tile-ink" style={{ fontSize: u(34) }} aria-hidden="true">
             W
           </span>
         </button>
