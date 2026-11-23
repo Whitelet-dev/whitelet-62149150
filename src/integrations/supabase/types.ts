@@ -221,6 +221,14 @@ export type Database = {
           tokens_now: number
         }[]
       }
+      admin_take_tokens: {
+        Args: { _amount: number; _username: string }
+        Returns: {
+          player_username: string
+          tokens_now: number
+          tokens_taken: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
