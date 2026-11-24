@@ -67,11 +67,10 @@ function PlayerSidebar() {
     });
   }
 
-  const rowClass = "sidebar-row scratch-ink flex w-full items-center justify-between whitespace-nowrap text-left font-scratch font-bold";
+  const rowClass = "sidebar-row scratch-ink relative flex w-full items-center whitespace-nowrap text-left font-scratch font-bold";
   const rowStyle: CSSProperties = {
     height: u(ROW_HEIGHT),
     paddingLeft: u(6),
-    paddingRight: u(SIDEBAR_WIDTH - 258),
     fontSize: u(41),
     letterSpacing: "-0.035em",
   };
@@ -82,7 +81,7 @@ function PlayerSidebar() {
         <Link
           to="/"
           className="scratch-logo absolute whitespace-nowrap focus-visible:outline-none"
-          style={{ left: u(5), top: u(24), fontSize: u(57) }}
+          style={{ left: u(5), top: u(25), fontSize: u(55) }}
         >
           Whitelet
         </Link>
@@ -96,13 +95,21 @@ function PlayerSidebar() {
               <li key={row.label}>
                 {row.to ? (
                   <Link to={row.to} className={rowClass} style={rowStyle}>
-                    <span>{row.label}</span>
-                    <span className="flex shrink-0 items-center justify-end text-scratch-ink">{row.icon}</span>
+                    <span className="inline-block origin-left" style={{ transform: "scaleX(0.84)" }}>
+                      {row.label}
+                    </span>
+                    <span className="absolute inset-y-0 flex items-center text-scratch-ink" style={{ right: u(SIDEBAR_WIDTH - 260) }}>
+                      {row.icon}
+                    </span>
                   </Link>
                 ) : (
                   <button type="button" onClick={comingSoon} className={rowClass} style={rowStyle}>
-                    <span>{row.label}</span>
-                    <span className="flex shrink-0 items-center justify-end text-scratch-ink">{row.icon}</span>
+                    <span className="inline-block origin-left" style={{ transform: "scaleX(0.84)" }}>
+                      {row.label}
+                    </span>
+                    <span className="absolute inset-y-0 flex items-center text-scratch-ink" style={{ right: u(SIDEBAR_WIDTH - 260) }}>
+                      {row.icon}
+                    </span>
                   </button>
                 )}
               </li>

@@ -81,7 +81,7 @@ function MarketPage() {
   return (
     <PlayerShell className="overflow-hidden">
       <main className="market-tiles h-full overflow-hidden">
-        <h1 className="scratch-logo absolute whitespace-nowrap" style={{ left: u(33), top: u(19), fontSize: u(57) }}>
+        <h1 className="scratch-logo absolute whitespace-nowrap" style={{ left: u(33), top: u(20), fontSize: u(53) }}>
           Market
         </h1>
 
