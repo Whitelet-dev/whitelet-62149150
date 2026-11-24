@@ -4,9 +4,9 @@ import { Coins } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { BlookRain } from "@/components/blook-rain";
 import { BlookArt, BoxArt } from "@/components/market/blook-art";
-import { PlayerNav, PlayerPageError } from "@/components/market/player-nav";
+import { MarketStand } from "@/components/market/market-stand";
+import { PlayerPageError, PlayerShell, u } from "@/components/market/player-shell";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { asRarity, boxOdds, canAfford, formatChance, RARITY_BG, RARITY_LABEL, RARITY_TEXT } from "@/lib/blooks";
@@ -31,10 +31,14 @@ export const Route = createFileRoute("/_authenticated/market")({
 });
 
 type Reveal =
+  | { box: Box; phase: "preview" }
   | { box: Box; phase: "opening" }
   | { box: Box; phase: "revealed"; blookId: string; isNew: boolean };
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Black box slots, in Scratch-screen pixels relative to the page area. */
+const SLOT = { left: 28, top: 101, width: 118, height: 138, gap: 14 };
 
 function MarketPage() {
   const { user } = Route.useRouteContext();
@@ -71,72 +75,46 @@ function MarketPage() {
     }
   }
 
+  const openButton =
+    "btn-chunky-grey flex w-full items-center justify-center gap-2 rounded-2xl bg-btn-grey px-6 py-3 font-display text-xl text-btn-grey-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-btn-grey/50 disabled:cursor-not-allowed disabled:opacity-50";
+
   return (
-    <div className="relative min-h-screen bg-background">
-      <div className="pointer-events-none fixed inset-0">
-        <BlookRain count={14} />
-      </div>
-      <PlayerNav />
+    <PlayerShell className="overflow-hidden">
+      <main className="market-tiles h-full overflow-hidden">
+        <h1 className="scratch-logo absolute whitespace-nowrap" style={{ left: u(33), top: u(19), fontSize: u(57) }}>
+          Market
+        </h1>
 
-      <main className="relative z-10 mx-auto max-w-5xl px-4 py-8">
-        <h1 className="text-logo text-5xl text-logo-grey">Market</h1>
-        <p className="mt-2 font-semibold text-muted-foreground">
-          Spend tokens to open a box and get a random blook. Rarer blooks are harder to find!
-        </p>
-
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {catalog.boxes.map((box) => {
-            const blooks = catalog.blooks.filter((b) => b.box_id === box.id);
-            const odds = boxOdds(blooks);
-            const unlocked = blooks.filter((b) => owned[b.id]).length;
-            const affordable = canAfford(tokens, box.price);
-            return (
-              <section
-                key={box.id}
-                className="animate-pop-in flex flex-col rounded-3xl border border-border bg-card p-6 text-card-foreground shadow-card"
+        <ul
+          className="absolute flex flex-col flex-wrap content-start"
+          style={{ left: u(SLOT.left), top: u(SLOT.top), bottom: u(8), gap: u(SLOT.gap) }}
+          aria-label="Boxes"
+        >
+          {catalog.boxes.map((box) => (
+            <li key={box.id}>
+              <button
+                type="button"
+                onClick={() => setReveal({ box, phase: "preview" })}
+                aria-label={`${box.name}, ${box.price} tokens`}
+                className="market-slot relative flex flex-col items-center justify-between text-market-slot-ink"
+                style={{ width: u(SLOT.width), height: u(SLOT.height), padding: u(8) }}
               >
-                <div className="mx-auto h-28 w-28">
+                <span className="w-full truncate text-center font-scratch font-bold" style={{ fontSize: u(14) }}>
+                  {box.name}
+                </span>
+                <span className="block" style={{ width: u(74), height: u(74) }}>
                   <BoxArt hue={box.hue} />
-                </div>
-                <h2 className="mt-3 text-center font-display text-2xl">{box.name}</h2>
-                <p className="text-center text-sm font-bold text-muted-foreground">
-                  {unlocked}/{blooks.length} unlocked
-                </p>
+                </span>
+                <span className="flex items-center font-scratch font-bold" style={{ fontSize: u(15), gap: u(4) }}>
+                  <Coins style={{ width: u(15), height: u(15) }} aria-hidden="true" />
+                  {box.price}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
 
-                <button
-                  type="button"
-                  onClick={() => openBox(box)}
-                  disabled={!affordable || opening}
-                  className="btn-chunky-grey mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-btn-grey px-6 py-3 font-display text-xl text-btn-grey-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-btn-grey/50 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Open <Coins className="h-5 w-5" aria-hidden="true" /> {box.price}
-                </button>
-                {!affordable && (
-                  <p className="mt-2 text-center text-sm font-bold text-destructive">Not enough tokens</p>
-                )}
-
-                <ul className="mt-5 space-y-1.5" aria-label={`What's inside the ${box.name}`}>
-                  {blooks.map((b) => {
-                    const rarity = asRarity(b.rarity);
-                    const has = !!owned[b.id];
-                    return (
-                      <li key={b.id} className="flex items-center gap-2 text-sm">
-                        <span className="h-7 w-7 shrink-0">
-                          <BlookArt hue={b.hue} feature={b.feature} locked={!has} />
-                        </span>
-                        <span className="flex-1 truncate font-bold">{has ? b.name : "???"}</span>
-                        <span className={cn("font-black", RARITY_TEXT[rarity])}>{RARITY_LABEL[rarity]}</span>
-                        <span className="w-12 text-right font-bold text-muted-foreground">
-                          {formatChance(odds[b.id] ?? 0)}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            );
-          })}
-        </div>
+        <MarketStand className="absolute" style={{ right: 0, top: u(140), width: u(347), height: u(430) }} />
       </main>
 
       <Dialog
@@ -150,6 +128,47 @@ function MarketPage() {
           onInteractOutside={(e) => opening && e.preventDefault()}
           onEscapeKeyDown={(e) => opening && e.preventDefault()}
         >
+          {reveal?.phase === "preview" &&
+            (() => {
+              const box = reveal.box;
+              const blooks = catalog.blooks.filter((b) => b.box_id === box.id);
+              const odds = boxOdds(blooks);
+              const unlocked = blooks.filter((b) => owned[b.id]).length;
+              const affordable = canAfford(tokens, box.price);
+              return (
+                <>
+                  <div className="mx-auto h-24 w-24">
+                    <BoxArt hue={box.hue} />
+                  </div>
+                  <DialogTitle className="font-display text-2xl">{box.name}</DialogTitle>
+                  <DialogDescription className="font-bold text-muted-foreground">
+                    {unlocked}/{blooks.length} unlocked
+                  </DialogDescription>
+                  <ul className="space-y-1.5 text-left" aria-label={`What's inside the ${box.name}`}>
+                    {blooks.map((b) => {
+                      const rarity = asRarity(b.rarity);
+                      const has = !!owned[b.id];
+                      return (
+                        <li key={b.id} className="flex items-center gap-2 text-sm">
+                          <span className="h-7 w-7 shrink-0">
+                            <BlookArt hue={b.hue} feature={b.feature} locked={!has} />
+                          </span>
+                          <span className="flex-1 truncate font-bold">{has ? b.name : "???"}</span>
+                          <span className={cn("font-black", RARITY_TEXT[rarity])}>{RARITY_LABEL[rarity]}</span>
+                          <span className="w-12 text-right font-bold text-muted-foreground">
+                            {formatChance(odds[b.id] ?? 0)}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <button type="button" onClick={() => openBox(box)} disabled={!affordable} className={cn(openButton, "mt-2")}>
+                    Open <Coins className="h-5 w-5" aria-hidden="true" /> {box.price}
+                  </button>
+                  {!affordable && <p className="text-sm font-bold text-destructive">Not enough tokens</p>}
+                </>
+              );
+            })()}
           {reveal?.phase === "opening" && (
             <>
               <DialogTitle className="font-display text-2xl">Opening {reveal.box.name}…</DialogTitle>
@@ -196,7 +215,7 @@ function MarketPage() {
                       type="button"
                       onClick={() => openBox(reveal.box)}
                       disabled={!affordable}
-                      className="btn-chunky-grey flex items-center justify-center gap-2 rounded-2xl bg-btn-grey px-6 py-3 font-display text-lg text-btn-grey-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                      className={openButton}
                     >
                       Open another <Coins className="h-5 w-5" aria-hidden="true" /> {reveal.box.price}
                     </button>
@@ -213,6 +232,6 @@ function MarketPage() {
             })()}
         </DialogContent>
       </Dialog>
-    </div>
+    </PlayerShell>
   );
 }

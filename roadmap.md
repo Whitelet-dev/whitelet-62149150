@@ -6,3 +6,4 @@
 - [x] Browser error after logging out / switching pages (could not reproduce after fixes)
 - [x] Remove leftover test accounts
 - [ ] Badges (waiting: owner will explain how badges should work)
+- [ ] Market redesign to match owner's Scratch picture (sidebar, 3 box slots, stand); Icons page gets same sidebar; Leaderboard/Stats/play/news/credits say Coming soon

@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { BlookRain } from "@/components/blook-rain";
 import { BlookArt } from "@/components/market/blook-art";
-import { PlayerNav, PlayerPageError } from "@/components/market/player-nav";
+import { PlayerPageError, PlayerShell } from "@/components/market/player-shell";
 import { asRarity, RARITY_LABEL, RARITY_TEXT } from "@/lib/blooks";
 import { catalogQuery, ensurePlayerData, ownedQuery } from "@/lib/player-queries";
 import { cn } from "@/lib/utils";
@@ -34,13 +34,8 @@ function BlooksPage() {
   const unlocked = catalog.blooks.filter((b) => owned[b.id]).length;
 
   return (
-    <div className="relative min-h-screen bg-background">
-      <div className="pointer-events-none fixed inset-0">
-        <BlookRain count={14} />
-      </div>
-      <PlayerNav />
-
-      <main className="relative z-10 mx-auto max-w-5xl px-4 py-8">
+    <PlayerShell backdrop={<BlookRain count={14} />}>
+      <main className="relative z-10 mx-auto max-w-5xl px-4 pb-8 pt-14 sm:pl-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-logo text-5xl text-logo-grey">Blooks</h1>
@@ -120,6 +115,6 @@ function BlooksPage() {
           );
         })}
       </main>
-    </div>
+    </PlayerShell>
   );
 }

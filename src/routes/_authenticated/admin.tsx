@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { BlookArt } from "@/components/market/blook-art";
-import { PlayerNav, PlayerPageError } from "@/components/market/player-nav";
+import { PlayerPageError, PlayerShell } from "@/components/market/player-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { blookGiftError, MAX_BLOOK_GIFT, MAX_TOKEN_GIFT, tokenGiftError } from "@/lib/admin";
 import { asRarity, RARITY_LABEL, RARITY_TEXT } from "@/lib/blooks";
@@ -49,10 +49,9 @@ function AdminPage() {
   const { data: isAdmin } = useSuspenseQuery(isAdminQuery(user.id));
 
   return (
-    <div className="relative min-h-screen bg-background">
-      <PlayerNav />
-      <main className="relative z-10 mx-auto max-w-5xl px-4 py-8">{isAdmin ? <AdminTools /> : <NotAdmin />}</main>
-    </div>
+    <PlayerShell>
+      <main className="relative z-10 mx-auto max-w-5xl px-4 pb-8 pt-14 sm:pl-8">{isAdmin ? <AdminTools /> : <NotAdmin />}</main>
+    </PlayerShell>
   );
 }
 

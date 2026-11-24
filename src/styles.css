@@ -63,6 +63,8 @@
   --color-rarity-epic: var(--rarity-epic);
   --color-rarity-legendary: var(--rarity-legendary);
   --color-rarity-chroma: var(--rarity-chroma);
+  --color-sidebar-panel: var(--sidebar-panel);
+  --color-market-slot-ink: var(--market-slot-ink);
 }
 
 :root {
@@ -167,6 +169,40 @@
   --rarity-epic: oklch(0.55 0.22 300);
   --rarity-legendary: oklch(0.68 0.17 60);
   --rarity-chroma: oklch(0.6 0.22 350);
+
+  /* Player sidebar + Market (matches the owner's Scratch market screen) */
+  --sidebar-panel: oklch(0.961 0 0);
+  --sidebar-band: oklch(0.919 0 0);
+  --sidebar-row-hover: oklch(0.88 0 0);
+  --sidebar-edge-1: oklch(0.606 0 0);
+  --sidebar-edge-2: oklch(0.442 0 0);
+  --sidebar-edge-3: oklch(0.317 0 0);
+  --sidebar-shadow: oklch(0 0 0 / 0.36);
+  --market-tile-light: oklch(0.979 0 0);
+  --market-tile-dark: oklch(0.952 0 0);
+  --market-grout: oklch(0.916 0 0);
+  --market-grout-shade: oklch(0.87 0 0);
+  --market-slot: oklch(0 0 0);
+  --market-slot-wall: oklch(0.24 0 0);
+  --market-slot-rim: oklch(0.72 0 0);
+  --market-slot-ink: oklch(0.97 0 0);
+  --stand-ink: oklch(0 0 0);
+  --stand-wood: oklch(0.344 0.089 47);
+  --stand-wood-light: oklch(0.372 0.098 47);
+  --stand-wood-dark: oklch(0.27 0.065 50);
+  --stand-awning: oklch(0.95 0 0);
+  --stand-bulb: oklch(0.936 0.166 106);
+  --stand-socket: oklch(0.721 0.06 107);
+  --stand-pole: oklch(0.673 0 0);
+  --stand-pole-edge: oklch(0.5 0 0);
+  --stand-sign-ink: oklch(0.64 0 0);
+  --stand-hat: oklch(0.91 0 0);
+  --stand-brim: oklch(0.82 0 0);
+  --stand-face: oklch(1 0 0);
+  --stand-register: oklch(0.716 0 0);
+  --stand-register-edge: oklch(0.45 0 0);
+  --stand-glass: oklch(0.947 0.014 145);
+  --stand-money: oklch(0.789 0.031 147);
 }
 
 @layer base {
@@ -269,6 +305,76 @@
   font-family: var(--font-display);
   color: var(--tile-ink);
   text-shadow: 0 0.06em 0 var(--tile-ink-shade);
+}
+
+/* Player pages: sized like the Scratch stage (945x708) on every screen shape. */
+@utility market-stage {
+  --u: min(calc(100vw / 945), calc(100dvh / 708));
+}
+
+/* Sidebar's dark right edge: three grey bands, like the Scratch screen. */
+@utility sidebar-edge {
+  background-image: linear-gradient(
+    to right,
+    var(--sidebar-edge-1) 0 31%,
+    var(--sidebar-edge-2) 31% 75%,
+    var(--sidebar-edge-3) 75% 100%
+  );
+}
+
+@utility sidebar-row {
+  transition: background-color 90ms ease;
+  &:hover {
+    background-image: linear-gradient(to right, var(--sidebar-row-hover), transparent);
+  }
+  &:focus-visible {
+    outline: 3px solid var(--scratch-ink);
+    outline-offset: -3px;
+  }
+}
+
+/* Big diamond tiles (alternating light/grey) behind the Market. */
+@utility market-tiles {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--market-tile-dark);
+  &::before {
+    --cell: calc(var(--u, 1px) * 124.5);
+    --line: calc(var(--u, 1px) * 12);
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    left: -100%;
+    top: -100%;
+    width: 300%;
+    height: 300%;
+    background-image:
+      repeating-linear-gradient(to bottom, var(--market-grout) 0 var(--line), var(--market-grout-shade) var(--line) calc(var(--line) + var(--u, 1px) * 3), transparent calc(var(--line) + var(--u, 1px) * 3) var(--cell)),
+      repeating-linear-gradient(to right, var(--market-grout) 0 var(--line), transparent var(--line) var(--cell)),
+      conic-gradient(var(--market-tile-light) 25%, var(--market-tile-dark) 0 50%, var(--market-tile-light) 0 75%, var(--market-tile-dark) 0);
+    background-size: auto, auto, calc(var(--cell) * 2) calc(var(--cell) * 2);
+    background-position: var(--tile-x, 0) var(--tile-y, 0);
+    transform: rotate(45deg);
+  }
+}
+
+/* A black box slot with soft inner walls. */
+@utility market-slot {
+  background-color: var(--market-slot);
+  border: 1px solid var(--market-slot-rim);
+  box-shadow: inset 0 0 calc(var(--u, 1px) * 26) calc(var(--u, 1px) * 5) var(--market-slot-wall);
+  transition: transform 90ms ease;
+  &:hover {
+    transform: scale(1.04);
+  }
+  &:active {
+    transform: scale(0.98);
+  }
+  &:focus-visible {
+    outline: 3px solid var(--scratch-ink);
+    outline-offset: 2px;
+  }
 }
 
 @utility shadow-card {
