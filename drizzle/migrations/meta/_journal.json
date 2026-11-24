@@ -43,6 +43,13 @@
       "when": 1795468165030,
       "tag": "0005_admin_take_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795485437168,
+      "tag": "0006_close_admin_invite_and_private_profiles",
+      "breakpoints": true
     }
   ]
 }
