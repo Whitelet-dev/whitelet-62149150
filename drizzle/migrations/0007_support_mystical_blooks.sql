@@ -1,0 +1,2 @@
+ALTER TABLE public.blooks DROP CONSTRAINT blooks_rarity_check;
+ALTER TABLE public.blooks ADD CONSTRAINT blooks_rarity_check CHECK (rarity IN ('uncommon', 'rare', 'epic', 'legendary', 'chroma', 'mystical'));

@@ -1,9 +1,14 @@
 import { cn } from "@/lib/utils";
+import { spaceBlookArt } from "@/lib/space-blooks";
 
 type Props = { hue: number; feature: string; locked?: boolean; className?: string };
 
 /** A cute collectible blook: chunky rounded block with a face and a little extra on top. */
 export function BlookArt({ hue, feature, locked = false, className }: Props) {
+  const custom = spaceBlookArt(feature);
+  if (custom && !locked) {
+    return <img src={custom.art.url} alt={custom.name} className={cn("h-full w-full object-contain", className)} />;
+  }
   const body = locked ? "var(--blook-locked)" : `oklch(0.8 0.11 ${hue})`;
   const accent = locked ? "var(--blook-locked)" : `oklch(0.66 0.14 ${hue})`;
   const gold = locked ? "var(--blook-locked)" : "var(--blook-gold)";

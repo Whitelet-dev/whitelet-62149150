@@ -25,6 +25,7 @@ export type Database = {
           sort_order: number
           weight: number
         }
+        ComputedFields: never
         Insert: {
           box_id: string
           feature?: string
@@ -63,6 +64,7 @@ export type Database = {
           price: number
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           hue?: number
           id: string
@@ -84,6 +86,7 @@ export type Database = {
           created_at: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           username: string
@@ -101,6 +104,7 @@ export type Database = {
           quantity: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           blook_id: string
           first_unlocked_at?: string
@@ -137,6 +141,7 @@ export type Database = {
           updated_at: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -158,6 +163,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -179,6 +185,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           last_tap_at?: string | null
           tokens?: number
@@ -245,7 +252,7 @@ export type Database = {
         }[]
       }
       tap_for_tokens: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           earned: number
           tokens_now: number

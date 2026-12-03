@@ -31,6 +31,8 @@ use the editor.
 
 ## Project rules
 
+- Custom collectible drawings use CDN asset pointers keyed by the catalog's feature field in a browser-safe artwork registry, shared by Market, Icons, and Admin; why: every view must render the same collectible without modifying generated database types.
+
 - Accounts: Lovable Cloud auth (username/password, Google, Lovable). Password players never enter an email: `usernameToEmail()` derives a hidden lowercase synthetic email used for every auth call, and email auto-confirm is on because that address can't receive mail (so no email password reset). Usernames live in `public.profiles`, created by the `handle_new_user` trigger from signup metadata; the signup form pre-checks with the `username_available` RPC. Why: players asked to log in by username only.
 - Signed-in pages live under `src/routes/_authenticated/` (client-only gate redirecting to `/auth`). Why: the session is in browser storage, so SSR can't check it.
 - Username/password rules live in `src/lib/auth-schemas.ts` and must match the database `username_format` check. Why: one source for form validation, covered by tests.

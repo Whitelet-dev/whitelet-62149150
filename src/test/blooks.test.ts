@@ -27,6 +27,7 @@ describe("box odds", () => {
     expect(formatChance(27.6)).toBe("28%");
     expect(formatChance(0.9)).toBe("0.9%");
     expect(formatChance(0.1)).toBe("0.1%");
+    expect(formatChance(0.000087)).toBe("0.000087%");
   });
 });
 

@@ -1,6 +1,6 @@
 /** Pure helpers for boxes, blooks and rarities (no network, safe to unit test). */
 
-export type Rarity = "uncommon" | "rare" | "epic" | "legendary" | "chroma";
+export type Rarity = "uncommon" | "rare" | "epic" | "legendary" | "chroma" | "mystical";
 
 export const RARITY_LABEL: Record<Rarity, string> = {
   uncommon: "Uncommon",
@@ -8,6 +8,7 @@ export const RARITY_LABEL: Record<Rarity, string> = {
   epic: "Epic",
   legendary: "Legendary",
   chroma: "Chroma",
+  mystical: "Mystical",
 };
 
 /** Full class names so Tailwind can see them. */
@@ -17,6 +18,7 @@ export const RARITY_TEXT: Record<Rarity, string> = {
   epic: "text-rarity-epic",
   legendary: "text-rarity-legendary",
   chroma: "text-rarity-chroma",
+  mystical: "text-rarity-mystical",
 };
 
 export const RARITY_BG: Record<Rarity, string> = {
@@ -25,6 +27,7 @@ export const RARITY_BG: Record<Rarity, string> = {
   epic: "bg-rarity-epic",
   legendary: "bg-rarity-legendary",
   chroma: "bg-rarity-chroma",
+  mystical: "bg-rarity-mystical",
 };
 
 export function asRarity(value: string): Rarity {
@@ -42,6 +45,7 @@ export function boxOdds<T extends { id: string; weight: number }>(blooks: T[]): 
 /** "28%", "4%", "0.9%", "0.1%" */
 export function formatChance(percent: number): string {
   if (percent >= 10) return `${Math.round(percent)}%`;
+  if (percent > 0 && percent < 0.1) return `${Number(percent.toPrecision(2))}%`;
   return `${Number(percent.toFixed(1))}%`;
 }
 

@@ -144,7 +144,7 @@ function MarketPage() {
                   <DialogDescription className="font-bold text-muted-foreground">
                     {unlocked}/{blooks.length} unlocked
                   </DialogDescription>
-                  <ul className="space-y-1.5 text-left" aria-label={`What's inside the ${box.name}`}>
+                  <ul className="max-h-[40dvh] space-y-1.5 overflow-y-auto text-left" aria-label={`What's inside the ${box.name}`}>
                     {blooks.map((b) => {
                       const rarity = asRarity(b.rarity);
                       const has = !!owned[b.id];
@@ -153,7 +153,7 @@ function MarketPage() {
                           <span className="h-7 w-7 shrink-0">
                             <BlookArt hue={b.hue} feature={b.feature} locked={!has} />
                           </span>
-                          <span className="flex-1 truncate font-bold">{has ? b.name : "???"}</span>
+                          <span className="min-w-0 flex-1 break-words font-bold">{has ? b.name : "???"}</span>
                           <span className={cn("font-black", RARITY_TEXT[rarity])}>{RARITY_LABEL[rarity]}</span>
                           <span className="w-12 text-right font-bold text-muted-foreground">
                             {formatChance(odds[b.id] ?? 0)}

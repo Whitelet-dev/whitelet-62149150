@@ -103,7 +103,7 @@ function BlooksPage() {
                       <div className="h-20 w-20">
                         <BlookArt hue={b.hue} feature={b.feature} locked={!has} />
                       </div>
-                      <p className="mt-2 w-full truncate font-black">{has ? b.name : "???"}</p>
+                      <p className="mt-2 w-full break-words font-black">{has ? b.name : "???"}</p>
                       <p className={cn("text-sm font-black", has ? RARITY_TEXT[rarity] : "text-muted-foreground")}>
                         {has ? RARITY_LABEL[rarity] : "Locked"}
                       </p>

@@ -63,6 +63,7 @@
   --color-rarity-epic: var(--rarity-epic);
   --color-rarity-legendary: var(--rarity-legendary);
   --color-rarity-chroma: var(--rarity-chroma);
+  --color-rarity-mystical: var(--rarity-mystical);
   --color-sidebar-panel: var(--sidebar-panel);
   --color-market-slot-ink: var(--market-slot-ink);
 }
@@ -169,6 +170,7 @@
   --rarity-epic: oklch(0.55 0.22 300);
   --rarity-legendary: oklch(0.68 0.17 60);
   --rarity-chroma: oklch(0.6 0.22 350);
+  --rarity-mystical: oklch(0.52 0.12 185);
 
   /* Player sidebar + Market (matches the owner's Scratch market screen) */
   --sidebar-panel: oklch(0.961 0 0);
