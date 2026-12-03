@@ -134,8 +134,39 @@ export type Database = {
           },
         ]
       }
+      player_stats: {
+        Row: {
+          coins_collected: number
+          packs_opened: NonNullable<Json>
+          tracking_since: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          coins_collected?: number
+          packs_opened?: NonNullable<Json>
+          tracking_since?: string
+          user_id: string
+        }
+        Update: {
+          coins_collected?: number
+          packs_opened?: NonNullable<Json>
+          tracking_since?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_stats_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
+          avatar_blook_id: string | null
           created_at: string
           id: string
           updated_at: string
@@ -143,18 +174,28 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avatar_blook_id?: string | null
           created_at?: string
           id: string
           updated_at?: string
           username: string
         }
         Update: {
+          avatar_blook_id?: string | null
           created_at?: string
           id?: string
           updated_at?: string
           username?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_avatar_blook_id_fkey"
+            columns: ["avatar_blook_id"]
+            isOneToOne: false
+            referencedRelation: "blooks"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {

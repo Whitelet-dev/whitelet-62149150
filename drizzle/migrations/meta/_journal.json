@@ -57,6 +57,13 @@
       "when": 1796272283075,
       "tag": "0007_support_mystical_blooks",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796274462144,
+      "tag": "0008_player_profile_and_lifetime_stats",
+      "breakpoints": true
     }
   ]
 }

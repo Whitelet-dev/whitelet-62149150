@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Add Profile above Market and a working Stats page, pack/coin totals, blook counter, saved blook picture, and inactive Achievements button
+
 - [x] Replace Space Box with cropped uploaded drawings, ordered names/rarities, Mystical support, and verify opening/collection
 
 - [x] Admin panel: give tokens and blooks to yourself or any player
