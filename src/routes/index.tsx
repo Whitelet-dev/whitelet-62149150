@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 import { BlookRain } from "@/components/blook-rain";
 import { supabase } from "@/integrations/supabase/client";
-import { walletQuery } from "@/lib/player-queries";
+import { statsQuery, walletQuery } from "@/lib/player-queries";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -211,6 +211,7 @@ function CoinTile({ userId }: { userId: string | null }) {
       return;
     }
     queryClient.setQueryData(walletQuery(userId).queryKey, row.tokens_now);
+    queryClient.invalidateQueries({ queryKey: statsQuery(userId).queryKey });
     if (row.earned > 0) {
       const id = nextPop.current++;
       setPops((p) => [...p, { id, amount: row.earned }]);

@@ -24,7 +24,7 @@ export const profileQuery = (userId: string) =>
   queryOptions({
     queryKey: ["profile", userId],
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("username").eq("id", userId).maybeSingle();
+      const { data, error } = await supabase.from("profiles").select("username, avatar_blook_id").eq("id", userId).maybeSingle();
       if (error) throw error;
       return data;
     },
@@ -37,6 +37,20 @@ export const walletQuery = (userId: string) =>
       const { data, error } = await supabase.from("wallets").select("tokens").eq("user_id", userId).maybeSingle();
       if (error) throw error;
       return data?.tokens ?? 0;
+    },
+  });
+
+export const statsQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["player-stats", userId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("player_stats")
+        .select("coins_collected, packs_opened, tracking_since")
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
     },
   });
 

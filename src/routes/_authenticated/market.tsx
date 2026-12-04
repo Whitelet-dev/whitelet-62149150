@@ -10,7 +10,7 @@ import { PlayerPageError, PlayerShell, u } from "@/components/market/player-shel
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { asRarity, boxOdds, canAfford, formatChance, RARITY_BG, RARITY_LABEL, RARITY_TEXT } from "@/lib/blooks";
-import { catalogQuery, ensurePlayerData, ownedQuery, walletQuery, type Box } from "@/lib/player-queries";
+import { catalogQuery, ensurePlayerData, ownedQuery, statsQuery, walletQuery, type Box } from "@/lib/player-queries";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/market")({
@@ -68,6 +68,7 @@ function MarketPage() {
         [row.blook_id]: (prev?.[row.blook_id] ?? 0) + 1,
       }));
       setReveal({ box, phase: "revealed", blookId: row.blook_id, isNew: row.is_new });
+      queryClient.invalidateQueries({ queryKey: statsQuery(user.id).queryKey });
     } catch (e) {
       setReveal(null);
       toast.error(e instanceof Error ? e.message : "Couldn't open that box.");

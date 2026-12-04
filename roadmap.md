@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Add Profile above Market and a working Stats page, pack/coin totals, blook counter, saved blook picture, and inactive Achievements button
+- [x] Finish Profile above Market and Stats: pack/coin totals, blook counter, saved blook picture, and inactive Achievements button; verified saving, live totals, and phone layout
 
 - [x] Replace Space Box with cropped uploaded drawings, ordered names/rarities, Mystical support, and verify opening/collection
 

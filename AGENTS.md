@@ -31,6 +31,8 @@ use the editor.
 
 ## Project rules
 
+- Profile and Stats share a browser-safe profile view and owner-scoped Query data; profile pictures save only the owned blook ID, while lifetime totals remain database-maintained. Why: both screens must stay consistent without allowing players to edit counters or unlock pictures.
+
 - Custom collectible drawings use CDN asset pointers keyed by the catalog's feature field in a browser-safe artwork registry, shared by Market, Icons, and Admin; why: every view must render the same collectible without modifying generated database types.
 
 - Accounts: Lovable Cloud auth (username/password, Google, Lovable). Password players never enter an email: `usernameToEmail()` derives a hidden lowercase synthetic email used for every auth call, and email auto-confirm is on because that address can't receive mail (so no email password reset). Usernames live in `public.profiles`, created by the `handle_new_user` trigger from signup metadata; the signup form pre-checks with the `username_available` RPC. Why: players asked to log in by username only.

@@ -1,6 +1,6 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useRouteContext } from "@tanstack/react-router";
-import { Coins, LogOut, ShieldCheck } from "lucide-react";
+import { Coins, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { toast } from "sonner";
 
@@ -47,17 +47,18 @@ export function PlayerShell({
   );
 }
 
-type Row = { label: string; icon: ReactNode; to?: "/market" | "/blooks" | "/admin" };
+type Row = { label: string; icon: ReactNode; to?: "/profile" | "/stats" | "/market" | "/blooks" | "/admin" };
 
 function PlayerSidebar() {
   const { user } = useRouteContext({ from: "/_authenticated" });
   const { data: isAdmin } = useSuspenseQuery(isAdminQuery(user.id));
 
   const rows: Row[] = [
+    { label: "Profile", to: "/profile", icon: <UserRound style={{ width: u(32), height: u(32) }} strokeWidth={3} aria-hidden="true" /> },
     { label: "Market", to: "/market", icon: <MarketIcon style={{ width: u(25), height: u(42) }} /> },
     { label: "Icons", to: "/blooks", icon: <span className="block bg-scratch-ink" style={{ width: u(25), height: u(25) }} /> },
     { label: "Leaderboard", icon: <PodiumIcon style={{ width: u(43), height: u(18) }} /> },
-    { label: "Stats", icon: <StatsIcon style={{ width: u(35), height: u(36) }} /> },
+    { label: "Stats", to: "/stats", icon: <StatsIcon style={{ width: u(35), height: u(36) }} /> },
   ];
   if (isAdmin) {
     rows.push({
