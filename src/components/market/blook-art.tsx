@@ -1,11 +1,12 @@
 import { cn } from "@/lib/utils";
 import { spaceBlookArt } from "@/lib/space-blooks";
+import { emojiBlookArt } from "@/lib/emoji-blooks";
 
 type Props = { hue: number; feature: string; locked?: boolean; className?: string };
 
 /** A cute collectible blook: chunky rounded block with a face and a little extra on top. */
 export function BlookArt({ hue, feature, locked = false, className }: Props) {
-  const custom = spaceBlookArt(feature);
+  const custom = spaceBlookArt(feature) ?? emojiBlookArt(feature);
   if (custom && !locked) {
     return <img src={custom.art.url} alt={custom.name} className={cn("h-full w-full object-contain", className)} />;
   }

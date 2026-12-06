@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Replace Critter Box with 15 Emoji Pack blooks and listed rarities; transparent Outline/Emojicon; use crying drawing for Sob as owner confirmed; verified opening, all collection images, and phone dialog
+
 - [x] Finish Profile above Market and Stats: pack/coin totals, blook counter, saved blook picture, and inactive Achievements button; verified saving, live totals, and phone layout
 
 - [x] Replace Space Box with cropped uploaded drawings, ordered names/rarities, Mystical support, and verify opening/collection
