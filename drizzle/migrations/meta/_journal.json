@@ -64,6 +64,20 @@
       "when": 1796274462144,
       "tag": "0008_player_profile_and_lifetime_stats",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796625124300,
+      "tag": "0009_live_chat_and_moderation",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796625157272,
+      "tag": "0010_chat_leave_on_logout",
+      "breakpoints": true
     }
   ]
 }

@@ -81,6 +81,85 @@ export type Database = {
         }
         Relationships: []
       }
+      chat_messages: {
+        Row: {
+          avatar_blook_id: string | null
+          body: string
+          created_at: string
+          deleted_at: string | null
+          id: string
+          user_id: string
+          username: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_blook_id?: string | null
+          body: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          user_id: string
+          username: string
+        }
+        Update: {
+          avatar_blook_id?: string | null
+          body?: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          user_id?: string
+          username?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_avatar_blook_id_fkey"
+            columns: ["avatar_blook_id"]
+            isOneToOne: false
+            referencedRelation: "blooks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_mutes: {
+        Row: {
+          active: boolean
+          created_at: string
+          muted_by: string
+          user_id: string
+          username: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          muted_by: string
+          user_id: string
+          username: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          muted_by?: string
+          user_id?: string
+          username?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_mutes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pending_admins: {
         Row: {
           created_at: string
@@ -96,6 +175,30 @@ export type Database = {
           username?: string
         }
         Relationships: []
+      }
+      player_activity: {
+        Row: {
+          last_seen_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          last_seen_at?: string
+          user_id: string
+        }
+        Update: {
+          last_seen_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_activity_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       player_blooks: {
         Row: {
@@ -276,6 +379,23 @@ export type Database = {
           tokens_now: number
           tokens_taken: number
         }[]
+      }
+      chat_clear: { Args: Record<PropertyKey, never>; Returns: number }
+      chat_delete_message: { Args: { _message_id: string }; Returns: undefined }
+      chat_heartbeat: { Args: Record<PropertyKey, never>; Returns: undefined }
+      chat_leave: { Args: Record<PropertyKey, never>; Returns: undefined }
+      chat_online_players: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_blook_id: string
+          user_id: string
+          username: string
+        }[]
+      }
+      chat_send: { Args: { _body: string }; Returns: string }
+      chat_set_mute: {
+        Args: { _muted: boolean; _username: string }
+        Returns: undefined
       }
       has_role: {
         Args: {

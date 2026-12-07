@@ -31,6 +31,8 @@ use the editor.
 
 ## Project rules
 
+- Shared chat writes and moderation use authenticated, role-checked database RPCs; private data-free broadcasts refetch messages/mutes, and server-timestamped heartbeats count unique online players across signed-in pages. Why: identities, mute enforcement and online counts must not trust browser claims or expose private profiles.
+
 - Profile and Stats share a browser-safe profile view and owner-scoped Query data; profile pictures save only the owned blook ID, while lifetime totals remain database-maintained. Why: both screens must stay consistent without allowing players to edit counters or unlock pictures.
 
 - Custom collectible drawings use CDN asset pointers keyed by the catalog's feature field in a browser-safe artwork registry, shared by Market, Icons, and Admin; why: every view must render the same collectible without modifying generated database types.

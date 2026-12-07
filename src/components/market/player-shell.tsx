@@ -1,12 +1,15 @@
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useRouteContext } from "@tanstack/react-router";
-import { Coins, LogOut, ShieldCheck, UserRound } from "lucide-react";
+import { Coins, LogOut, MessageCircle, ShieldCheck, UserRound, Users } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { isAdminQuery, walletQuery } from "@/lib/player-queries";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { onlinePlayersQuery } from "@/lib/chat";
+import { usePlayerActivity } from "@/hooks/use-player-activity";
 
 /** Sizes are pixels from the owner's 945x708 Scratch market screen, scaled to the window. */
 export const u = (n: number) => `calc(var(--u) * ${n})`;
@@ -47,7 +50,7 @@ export function PlayerShell({
   );
 }
 
-type Row = { label: string; icon: ReactNode; to?: "/profile" | "/stats" | "/market" | "/blooks" | "/admin" };
+type Row = { label: string; icon: ReactNode; to?: "/profile" | "/stats" | "/market" | "/blooks" | "/admin" | "/chat" };
 
 function PlayerSidebar() {
   const { user } = useRouteContext({ from: "/_authenticated" });
@@ -59,6 +62,7 @@ function PlayerSidebar() {
     { label: "Icons", to: "/blooks", icon: <span className="block bg-scratch-ink" style={{ width: u(25), height: u(25) }} /> },
     { label: "Leaderboard", icon: <PodiumIcon style={{ width: u(43), height: u(18) }} /> },
     { label: "Stats", to: "/stats", icon: <StatsIcon style={{ width: u(35), height: u(36) }} /> },
+    { label: "Chat", to: "/chat", icon: <MessageCircle style={{ width: u(32), height: u(32) }} strokeWidth={3} aria-hidden="true" /> },
   ];
   if (isAdmin) {
     rows.push({
@@ -154,10 +158,13 @@ function BottomButton({ label, style, children }: { label: string; style: CSSPro
 function PlayerCorner() {
   const { user } = useRouteContext({ from: "/_authenticated" });
   const { data: tokens } = useSuspenseQuery(walletQuery(user.id));
+  usePlayerActivity(user.id);
+  const { data: online } = useQuery(onlinePlayersQuery(user.id));
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
   async function handleLogOut() {
+    await supabase.rpc("chat_leave");
     await queryClient.cancelQueries();
     queryClient.clear();
     await supabase.auth.signOut();
@@ -167,6 +174,9 @@ function PlayerCorner() {
   const pill = "scratch-btn scratch-ink flex items-center font-scratch font-bold";
   return (
     <div className="absolute z-30 flex items-start" style={{ top: u(8), right: u(10), gap: u(8) }}>
+      <Button asChild variant="ghost" className={pill} style={{ height: u(30), paddingInline: u(8), fontSize: u(17) }}>
+        <Link to="/chat" title="Online players and chat" aria-label={`${online?.length ?? 0} online — open chat`}><Users aria-hidden="true" /> {online?.length ?? 0}</Link>
+      </Button>
       <span
         className={pill}
         style={{ height: u(30), paddingInline: u(10), gap: u(6), fontSize: u(17), ["--depth" as string]: u(3), ["--soft" as string]: u(6) }}
