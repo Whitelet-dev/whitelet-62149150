@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { chatBadgesQuery } from "@/lib/badges";
 import { chatMessagesQuery, chatMutesQuery } from "@/lib/chat";
 
 export function useChatLive(userId: string) {
@@ -11,7 +12,7 @@ export function useChatLive(userId: string) {
     let subscribedBefore = false;
     let debounce: ReturnType<typeof setTimeout> | undefined;
     let channel: ReturnType<typeof supabase.channel> | undefined;
-    const keys = [chatMessagesQuery(userId).queryKey, chatMutesQuery(userId).queryKey];
+    const keys = [chatMessagesQuery(userId).queryKey, chatMutesQuery(userId).queryKey, chatBadgesQuery.queryKey];
     function refresh() {
       if (stopped) return;
       for (const queryKey of keys) void queryClient.invalidateQueries({ queryKey });

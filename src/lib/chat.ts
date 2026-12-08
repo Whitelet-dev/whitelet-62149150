@@ -17,7 +17,7 @@ export const chatMessagesQuery = (userId: string) => queryOptions({
   queryKey: ["chat-messages", userId],
   queryFn: async () => {
     const { data, error } = await supabase.from("chat_messages")
-      .select("id, user_id, username, avatar_blook_id, body, created_at")
+      .select("id, user_id, username, avatar_blook_id, avatar_image_path, body, created_at")
       .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(100);
     if (error) throw error;
     return data.reverse();

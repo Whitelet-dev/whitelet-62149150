@@ -78,6 +78,20 @@
       "when": 1796625157272,
       "tag": "0010_chat_leave_on_logout",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796688917308,
+      "tag": "0011_add_badges_and_profile_picture_uploads",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796689050294,
+      "tag": "0012_seed_scratch_badges",
+      "breakpoints": true
     }
   ]
 }

@@ -1,10 +1,11 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useRouteContext } from "@tanstack/react-router";
-import { Award, Check, Coins, ImagePlus, PackageOpen, UserRound } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { Award, Check, Coins, ImagePlus, PackageOpen, Upload, UserRound } from "lucide-react";
+import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { BlookArt, BoxArt } from "@/components/market/blook-art";
+import { PlayerAvatar } from "@/components/market/player-avatar";
 import { PlayerShell } from "@/components/market/player-shell";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -12,7 +13,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { asRarity, RARITY_LABEL, RARITY_TEXT } from "@/lib/blooks";
 import { catalogQuery, ownedQuery, profileQuery, statsQuery } from "@/lib/player-queries";
 import { canUseProfileBlook, collectionCounts, packCounts } from "@/lib/player-stats";
+import { newProfilePicturePath, PROFILE_PICTURE_BUCKET, profilePictureError } from "@/lib/profile-pictures";
 import { cn } from "@/lib/utils";
+
+const profileSelection = "username, avatar_blook_id, avatar_image_path";
 
 export function ProfilePage({ title = "Profile" }: { title?: string }) {
   const { user } = useRouteContext({ from: "/_authenticated" });
@@ -21,6 +25,7 @@ export function ProfilePage({ title = "Profile" }: { title?: string }) {
   const { data: catalog } = useSuspenseQuery(catalogQuery);
   const { data: owned } = useSuspenseQuery(ownedQuery(user.id));
   const queryClient = useQueryClient();
+  const fileInput = useRef<HTMLInputElement>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const avatar = catalog.blooks.find((blook) => blook.id === profile?.avatar_blook_id);
   const collection = collectionCounts(owned);
@@ -31,21 +36,61 @@ export function ProfilePage({ title = "Profile" }: { title?: string }) {
   const savePicture = useMutation({
     mutationFn: async (blookId: string) => {
       if (!canUseProfileBlook(owned, blookId)) throw new Error("Choose a blook you own.");
+      const previousPath = profile?.avatar_image_path ?? null;
       const { data, error } = await supabase
         .from("profiles")
-        .update({ avatar_blook_id: blookId })
+        .update({ avatar_blook_id: blookId, avatar_image_path: null })
         .eq("id", user.id)
-        .select("username, avatar_blook_id")
+        .select(profileSelection)
         .single();
       if (error) throw new Error(error.message);
-      return data;
+      return { data, previousPath };
     },
-    onSuccess: (data) => {
+    onSuccess: ({ data, previousPath }) => {
       queryClient.setQueryData(profileQuery(user.id).queryKey, data);
+      if (previousPath) void supabase.storage.from(PROFILE_PICTURE_BUCKET).remove([previousPath]);
       setPickerOpen(false);
       toast.success("Profile picture saved!");
     },
   });
+
+  const uploadPicture = useMutation({
+    mutationFn: async (file: File) => {
+      const validationError = profilePictureError(file);
+      if (validationError) throw new Error(validationError);
+      const path = newProfilePicturePath(user.id, file.type);
+      const { error: uploadError } = await supabase.storage.from(PROFILE_PICTURE_BUCKET).upload(path, file, {
+        contentType: file.type,
+        upsert: false,
+      });
+      if (uploadError) throw new Error(uploadError.message);
+
+      const { data, error } = await supabase
+        .from("profiles")
+        .update({ avatar_image_path: path })
+        .eq("id", user.id)
+        .select(profileSelection)
+        .single();
+      if (error) {
+        await supabase.storage.from(PROFILE_PICTURE_BUCKET).remove([path]);
+        throw new Error(error.message);
+      }
+      return { data, previousPath: profile?.avatar_image_path ?? null, newPath: path };
+    },
+    onSuccess: ({ data, previousPath, newPath }) => {
+      queryClient.setQueryData(profileQuery(user.id).queryKey, data);
+      if (previousPath && previousPath !== newPath) void supabase.storage.from(PROFILE_PICTURE_BUCKET).remove([previousPath]);
+      toast.success("Profile picture uploaded!");
+    },
+  });
+
+  function chooseFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (file && !uploadPicture.isPending) uploadPicture.mutate(file);
+  }
+
+  const pictureBusy = savePicture.isPending || uploadPicture.isPending;
 
   return (
     <PlayerShell>
@@ -56,21 +101,54 @@ export function ProfilePage({ title = "Profile" }: { title?: string }) {
           <section className="mt-8 flex flex-col items-center text-center" aria-label="Player profile">
             <Button
               variant="ghost"
-              className="scratch-tile relative h-36 w-36 p-3 hover:bg-transparent"
-              aria-label="Change profile picture"
-              title="Change profile picture"
+              className="scratch-tile relative h-36 w-36 overflow-visible p-3 hover:bg-transparent"
+              aria-label="Choose a blook profile picture"
+              title="Choose a blook profile picture"
+              disabled={pictureBusy}
               onClick={() => { savePicture.reset(); setPickerOpen(true); }}
             >
-              {avatar ? <BlookArt hue={avatar.hue} feature={avatar.feature} className="h-full! w-full!" /> : <UserRound className="size-20! text-menu-ink" />}
+              {avatar || profile?.avatar_image_path ? (
+                <PlayerAvatar
+                  imagePath={profile?.avatar_image_path}
+                  hue={avatar?.hue ?? 0}
+                  feature={avatar?.feature ?? "plain"}
+                  alt={`${profile?.username ?? "Player"}'s profile picture`}
+                  className="h-full! w-full!"
+                />
+              ) : <UserRound className="size-20! text-menu-ink" />}
               <span className="absolute -bottom-2 -right-2 flex size-9 items-center justify-center rounded-md border border-border bg-card text-menu-ink">
                 <ImagePlus className="size-5!" aria-hidden="true" />
               </span>
             </Button>
             <p className="mt-5 w-full break-all font-scratch text-2xl font-extrabold text-scratch-ink">{profile?.username ?? "Player"}</p>
-            {avatar && <p className={cn("mt-1 font-bold", RARITY_TEXT[asRarity(avatar.rarity)])}>{avatar.name}</p>}
-            <Button variant="secondary" disabled className="scratch-btn mt-5 font-scratch font-bold text-scratch-ink">
-              <Award aria-hidden="true" /> Achievements
-            </Button>
+            {avatar && !profile?.avatar_image_path && <p className={cn("mt-1 font-bold", RARITY_TEXT[asRarity(avatar.rarity)])}>{avatar.name}</p>}
+
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+              <Button asChild variant="secondary" className="scratch-btn font-scratch font-bold text-scratch-ink">
+                <Link to="/badges"><Award aria-hidden="true" /> Badges</Link>
+              </Button>
+              <Button
+                variant="outline"
+                className="scratch-btn font-scratch font-bold text-scratch-ink"
+                disabled={pictureBusy}
+                onClick={() => fileInput.current?.click()}
+              >
+                <Upload aria-hidden="true" /> {uploadPicture.isPending ? "Uploading…" : "Upload image"}
+              </Button>
+              <Button variant="secondary" disabled className="scratch-btn font-scratch font-bold text-scratch-ink">
+                Achievements
+              </Button>
+            </div>
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              className="hidden"
+              aria-label="Upload profile picture"
+              onChange={chooseFile}
+            />
+            <p className="mt-3 text-sm font-semibold text-muted-foreground">Upload PNG, JPEG, WebP, or GIF up to 2 MB.</p>
+            {uploadPicture.error && <p role="alert" className="mt-2 font-bold text-destructive">{uploadPicture.error.message}</p>}
           </section>
 
           <section className="mt-10 border-y border-border py-6" aria-label="Player stats">
@@ -97,10 +175,10 @@ export function ProfilePage({ title = "Profile" }: { title?: string }) {
         </div>
       </main>
 
-      <Dialog open={pickerOpen} onOpenChange={(open) => { if (!savePicture.isPending) setPickerOpen(open); }}>
-        <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-lg bg-card" onEscapeKeyDown={(event) => { if (savePicture.isPending) event.preventDefault(); }} onInteractOutside={(event) => { if (savePicture.isPending) event.preventDefault(); }}>
+      <Dialog open={pickerOpen} onOpenChange={(open) => { if (!pictureBusy) setPickerOpen(open); }}>
+        <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-lg bg-card" onEscapeKeyDown={(event) => { if (pictureBusy) event.preventDefault(); }} onInteractOutside={(event) => { if (pictureBusy) event.preventDefault(); }}>
           <DialogTitle className="font-display text-2xl">Profile picture</DialogTitle>
-          <DialogDescription>Your blooks</DialogDescription>
+          <DialogDescription>Choose one of your blooks. This replaces your uploaded image.</DialogDescription>
           {available.length === 0 ? (
             <div className="py-8 text-center">
               <p className="font-bold text-muted-foreground">No blooks yet!</p>
@@ -117,22 +195,25 @@ export function ProfilePage({ title = "Profile" }: { title?: string }) {
                   <section key={box.id}>
                     <h3 className="mb-2 font-scratch font-bold">{box.name}</h3>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                      {blooks.map((blook) => (
-                        <Button
-                          key={blook.id}
-                          variant="outline"
-                          aria-label={`Use ${blook.name} as profile picture`}
-                          aria-pressed={blook.id === profile?.avatar_blook_id}
-                          disabled={savePicture.isPending}
-                          onClick={() => savePicture.mutate(blook.id)}
-                          className={cn("relative h-auto min-h-36 flex-col whitespace-normal border-border bg-card p-3 hover:bg-secondary hover:text-foreground", blook.id === profile?.avatar_blook_id && "ring-2 ring-accent")}
-                        >
-                          <span className="size-16 shrink-0"><BlookArt hue={blook.hue} feature={blook.feature} className="h-full! w-full!" /></span>
-                          <span className="w-full break-words text-center font-bold">{blook.name}</span>
-                          <span className={cn("text-xs font-bold", RARITY_TEXT[asRarity(blook.rarity)])}>{RARITY_LABEL[asRarity(blook.rarity)]}</span>
-                          {blook.id === profile?.avatar_blook_id && <Check className="absolute right-2 top-2 text-accent" aria-hidden="true" />}
-                        </Button>
-                      ))}
+                      {blooks.map((blook) => {
+                        const selected = !profile?.avatar_image_path && blook.id === profile?.avatar_blook_id;
+                        return (
+                          <Button
+                            key={blook.id}
+                            variant="outline"
+                            aria-label={`Use ${blook.name} as profile picture`}
+                            aria-pressed={selected}
+                            disabled={pictureBusy}
+                            onClick={() => savePicture.mutate(blook.id)}
+                            className={cn("relative h-auto min-h-36 flex-col whitespace-normal border-border bg-card p-3 hover:bg-secondary hover:text-foreground", selected && "ring-2 ring-accent")}
+                          >
+                            <span className="size-16 shrink-0"><BlookArt hue={blook.hue} feature={blook.feature} className="h-full! w-full!" /></span>
+                            <span className="w-full break-words text-center font-bold">{blook.name}</span>
+                            <span className={cn("text-xs font-bold", RARITY_TEXT[asRarity(blook.rarity)])}>{RARITY_LABEL[asRarity(blook.rarity)]}</span>
+                            {selected && <Check className="absolute right-2 top-2 text-accent" aria-hidden="true" />}
+                          </Button>
+                        );
+                      })}
                     </div>
                   </section>
                 );

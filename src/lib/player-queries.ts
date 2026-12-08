@@ -24,7 +24,7 @@ export const profileQuery = (userId: string) =>
   queryOptions({
     queryKey: ["profile", userId],
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("username, avatar_blook_id").eq("id", userId).maybeSingle();
+      const { data, error } = await supabase.from("profiles").select("username, avatar_blook_id, avatar_image_path").eq("id", userId).maybeSingle();
       if (error) throw error;
       return data;
     },

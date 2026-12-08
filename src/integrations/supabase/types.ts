@@ -14,6 +14,37 @@ export type Database = {
   }
   public: {
     Tables: {
+      badges: {
+        Row: {
+          art_key: string
+          how_to_get: string
+          id: string
+          name: string
+          sort_order: number
+          unlock_metric: string | null
+          unlock_threshold: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          art_key: string
+          how_to_get: string
+          id: string
+          name: string
+          sort_order?: number
+          unlock_metric?: string | null
+          unlock_threshold?: number | null
+        }
+        Update: {
+          art_key?: string
+          how_to_get?: string
+          id?: string
+          name?: string
+          sort_order?: number
+          unlock_metric?: string | null
+          unlock_threshold?: number | null
+        }
+        Relationships: []
+      }
       blooks: {
         Row: {
           box_id: string
@@ -84,6 +115,7 @@ export type Database = {
       chat_messages: {
         Row: {
           avatar_blook_id: string | null
+          avatar_image_path: string | null
           body: string
           created_at: string
           deleted_at: string | null
@@ -94,6 +126,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           avatar_blook_id?: string | null
+          avatar_image_path?: string | null
           body: string
           created_at?: string
           deleted_at?: string | null
@@ -103,6 +136,7 @@ export type Database = {
         }
         Update: {
           avatar_blook_id?: string | null
+          avatar_image_path?: string | null
           body?: string
           created_at?: string
           deleted_at?: string | null
@@ -200,6 +234,40 @@ export type Database = {
           },
         ]
       }
+      player_badges: {
+        Row: {
+          badge_id: string
+          earned_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          badge_id: string
+          earned_at?: string
+          user_id: string
+        }
+        Update: {
+          badge_id?: string
+          earned_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_badges_badge_id_fkey"
+            columns: ["badge_id"]
+            isOneToOne: false
+            referencedRelation: "badges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_badges_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       player_blooks: {
         Row: {
           blook_id: string
@@ -270,6 +338,7 @@ export type Database = {
       profiles: {
         Row: {
           avatar_blook_id: string | null
+          avatar_image_path: string | null
           created_at: string
           id: string
           updated_at: string
@@ -278,6 +347,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           avatar_blook_id?: string | null
+          avatar_image_path?: string | null
           created_at?: string
           id: string
           updated_at?: string
@@ -285,6 +355,7 @@ export type Database = {
         }
         Update: {
           avatar_blook_id?: string | null
+          avatar_image_path?: string | null
           created_at?: string
           id?: string
           updated_at?: string
@@ -357,6 +428,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_give_badge: {
+        Args: { _badge_id: string; _username: string }
+        Returns: {
+          badge_name: string
+          newly_awarded: boolean
+          player_username: string
+        }[]
+      }
       admin_give_blook: {
         Args: { _blook_id: string; _quantity: number; _username: string }
         Returns: {
@@ -412,6 +491,8 @@ export type Database = {
           tokens_left: number
         }[]
       }
+      sync_automatic_badges: { Args: { _player: string }; Returns: undefined }
+      sync_my_badges: { Args: Record<PropertyKey, never>; Returns: undefined }
       tap_for_tokens: {
         Args: Record<PropertyKey, never>
         Returns: {
