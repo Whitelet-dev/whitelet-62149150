@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { BadgeArt } from "@/components/market/badge-art";
+import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { Badge } from "@/lib/badges";
 import { cn } from "@/lib/utils";
@@ -10,17 +11,19 @@ export function BadgeInfo({ badge, className }: { badge: Badge; className?: stri
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button
+        <Button
           type="button"
-          className={cn("inline-block size-6 shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-ring", className)}
+          variant="ghost"
+          className={cn("inline-block size-6 shrink-0 rounded-sm p-0 focus-visible:outline-2 focus-visible:outline-ring", className)}
           aria-label={`${badge.name} badge: ${badge.how_to_get}`}
+          onClick={(event) => { event.preventDefault(); setOpen(true); }}
           onMouseEnter={() => setOpen(true)}
           onMouseLeave={() => setOpen(false)}
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
         >
           <BadgeArt artKey={badge.art_key} name={badge.name} />
-        </button>
+        </Button>
       </PopoverTrigger>
       <PopoverContent side="top" className="w-64" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
         <div className="flex items-center gap-3">

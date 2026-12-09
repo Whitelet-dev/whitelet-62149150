@@ -1,31 +1,34 @@
-import moderator from "@/assets/badges/moderator.svg.asset.json";
-import sillyModerator from "@/assets/badges/silly-moderator.svg.asset.json";
-import admin from "@/assets/badges/admin.svg.asset.json";
-import sillyAdmin from "@/assets/badges/silly-admin.svg.asset.json";
-import owner from "@/assets/badges/owner.svg.asset.json";
-import coOwner from "@/assets/badges/co-owner.svg.asset.json";
-import whiteletPlus from "@/assets/badges/whitelet.svg.asset.json";
+import moderator from "@/assets/badges/v3/moderator.svg.asset.json";
+import sillyModerator from "@/assets/badges/v3/silly-moderator.svg.asset.json";
+import admin from "@/assets/badges/v3/admin.svg.asset.json";
+import sillyAdmin from "@/assets/badges/v3/silly-admin.svg.asset.json";
+import owner from "@/assets/badges/v3/owner.svg.asset.json";
+import coOwner from "@/assets/badges/v3/co-owner.svg.asset.json";
+import whiteletPlus from "@/assets/badges/v3/whitelet-plus.svg.asset.json";
 import developer from "@/assets/badges/developer.svg.asset.json";
 import developerV2 from "@/assets/badges/developer-v2.svg.asset.json";
-import artist from "@/assets/badges/artist.svg.asset.json";
+import artist from "@/assets/badges/v3/artist.svg.asset.json";
 import packArtist from "@/assets/badges/pack-artist.svg.asset.json";
-import orange from "@/assets/badges/orange.svg.asset.json";
-import recognized from "@/assets/badges/recognized.svg.asset.json";
-import oneMonth from "@/assets/badges/one-month.svg.asset.json";
-import threeMonths from "@/assets/badges/three-months.svg.asset.json";
-import sixMonths from "@/assets/badges/six-months.svg.asset.json";
-import nineMonths from "@/assets/badges/nine-months.svg.asset.json";
-import oneYear from "@/assets/badges/one-year.svg.asset.json";
-import original from "@/assets/badges/original.svg.asset.json";
-import contentCreator from "@/assets/badges/content-creator.svg.asset.json";
-import veteran from "@/assets/badges/veteran.svg.asset.json";
-import picklet from "@/assets/badges/picklet.svg.asset.json";
-import pride from "@/assets/badges/pride.svg.asset.json";
-import iblooketArtist from "@/assets/badges/iblooket-artist.svg.asset.json";
-import epicIblooketArtist from "@/assets/badges/epic-iblooket-artist.svg.asset.json";
-import featuredIblooketArtist from "@/assets/badges/featured-iblooket-artist.svg.asset.json";
+import orange from "@/assets/badges/v3/orange.svg.asset.json";
+import recognized from "@/assets/badges/v3/recognized.svg.asset.json";
+import oneMonth from "@/assets/badges/v3/one-month.svg.asset.json";
+import threeMonths from "@/assets/badges/v3/three-months.svg.asset.json";
+import sixMonths from "@/assets/badges/v3/six-months.svg.asset.json";
+import nineMonths from "@/assets/badges/v3/nine-months.svg.asset.json";
+import oneYear from "@/assets/badges/v3/one-year.svg.asset.json";
+import original from "@/assets/badges/v3/original.svg.asset.json";
+import contentCreator from "@/assets/badges/v3/content-creator.svg.asset.json";
+import veteran from "@/assets/badges/v3/veteran.svg.asset.json";
+import picklet from "@/assets/badges/v3/picklet.svg.asset.json";
+import pride from "@/assets/badges/v3/pride.svg.asset.json";
+import iblooketArtist from "@/assets/badges/v3/iblooket-artist.svg.asset.json";
+import epicIblooketArtist from "@/assets/badges/v3/epic-iblooket-artist.svg.asset.json";
+import featuredIblooketArtist from "@/assets/badges/v3/featured-iblooket-artist.svg.asset.json";
+
+import bot from "@/assets/badges/v3/bot.svg.asset.json";
 
 export const BADGE_ART: Record<string, string> = {
+  "badge:bot": bot.url,
   "badge:moderator": moderator.url,
   "badge:silly-moderator": sillyModerator.url,
   "badge:admin": admin.url,

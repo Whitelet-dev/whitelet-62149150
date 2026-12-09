@@ -28,7 +28,7 @@ export function profilePictureExtension(type: string) {
   return extension;
 }
 
-export function newProfilePicturePath(userId: string, type: string, id = crypto.randomUUID()) {
+export function newProfilePicturePath(userId: string, type: string, id: string = crypto.randomUUID()) {
   return `${userId}/${id}.${profilePictureExtension(type)}`;
 }
 

@@ -1,10 +1,13 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Coins, ShieldCheck, Sparkles } from "lucide-react";
+import { Award, Coins, ShieldCheck, Sparkles } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { BlookArt } from "@/components/market/blook-art";
+import { BadgeArt } from "@/components/market/badge-art";
+import { Button } from "@/components/ui/button";
+import { badgeCatalogQuery, chatBadgesQuery, playerBadgesQuery } from "@/lib/badges";
 import { PlayerPageError, PlayerShell } from "@/components/market/player-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { blookGiftError, MAX_BLOOK_GIFT, MAX_TOKEN_GIFT, tokenGiftError } from "@/lib/admin";
@@ -31,7 +34,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  loader: ({ context }) => ensurePlayerData(context.queryClient, context.user.id),
+  loader: ({ context }) => Promise.all([ensurePlayerData(context.queryClient, context.user.id), context.queryClient.ensureQueryData(badgeCatalogQuery)]),
   component: AdminPage,
   errorComponent: PlayerPageError,
   notFoundComponent: () => <PlayerPageError error={new Error("That page doesn't exist.")} />,
@@ -75,6 +78,7 @@ function AdminTools() {
   const { user } = Route.useRouteContext();
   const { data: profile } = useSuspenseQuery(profileQuery(user.id));
   const { data: catalog } = useSuspenseQuery(catalogQuery);
+  const { data: badges } = useSuspenseQuery(badgeCatalogQuery);
   const queryClient = useQueryClient();
   const myName = profile?.username ?? "";
 
@@ -82,7 +86,9 @@ function AdminTools() {
   const [tokens, setTokens] = useState("500");
   const [blookId, setBlookId] = useState(catalog.blooks[0]?.id ?? "");
   const [quantity, setQuantity] = useState("1");
-  const [busy, setBusy] = useState<"tokens" | "blook" | null>(null);
+  const [busy, setBusy] = useState<"tokens" | "blook" | "badge" | null>(null);
+  const [badgeId, setBadgeId] = useState(badges[0]?.id ?? "");
+  const selectedBadge = badges.find((badge) => badge.id === badgeId);
 
   const isMe = target.trim().toLowerCase() === myName.toLowerCase();
   const blook = catalog.blooks.find((b) => b.id === blookId);
@@ -139,6 +145,24 @@ function AdminTools() {
     if (error || !row) return void toast.error(error?.message ?? "Couldn't give that blook.");
     toast.success(`Gave ${qty} × ${row.blook_name} to ${row.player_username}. They now have ${row.quantity_now}.`);
     refreshMine(row.player_username);
+  }
+
+  async function giveBadge(event: FormEvent) {
+    event.preventDefault();
+    const name = checkTarget();
+    if (!name || !badgeId || busy) return;
+    setBusy("badge");
+    try {
+      const { data, error } = await supabase.rpc("admin_give_badge", { _username: name, _badge_id: badgeId });
+      if (error) throw error;
+      const result = data?.[0];
+      if (!result) throw new Error("Couldn't award that badge.");
+      toast.success(result.newly_awarded ? `Awarded ${result.badge_name} to ${result.player_username}.` : `${result.player_username} already has ${result.badge_name}.`);
+      void queryClient.invalidateQueries({ queryKey: chatBadgesQuery.queryKey });
+      void queryClient.invalidateQueries({ queryKey: playerBadgesQuery(user.id).queryKey });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : (error as { message?: string }).message ?? "Couldn't award that badge.");
+    } finally { setBusy(null); }
   }
 
   return (
@@ -266,6 +290,20 @@ function AdminTools() {
           </button>
         </form>
       </div>
+      <form onSubmit={giveBadge} className="mt-6 border-t border-border py-6">
+        <h2 className="flex items-center gap-2 font-display text-2xl"><Award aria-hidden="true" /> Badges</h2>
+        <div className="mt-4 flex items-center gap-4">
+          <span className="size-20 shrink-0">{selectedBadge && <BadgeArt artKey={selectedBadge.art_key} name={selectedBadge.name} />}</span>
+          <div className="min-w-0 flex-1">
+            <label htmlFor="admin-badge" className="block font-bold">Which badge?</label>
+            <select id="admin-badge" className={cn(inputClass, "mt-2")} value={badgeId} onChange={(event) => setBadgeId(event.target.value)}>
+              {badges.map((badge) => <option key={badge.id} value={badge.id}>{badge.name}</option>)}
+            </select>
+            {selectedBadge && <p className="mt-2 text-sm font-bold text-muted-foreground">{selectedBadge.how_to_get}</p>}
+          </div>
+        </div>
+        <Button type="submit" disabled={busy !== null || !badgeId} className={cn(giveButtonClass, "mt-5 h-auto")}>{busy === "badge" ? "Awarding…" : "Award badge"}</Button>
+      </form>
     </>
   );
 }

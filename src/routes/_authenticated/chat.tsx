@@ -3,7 +3,9 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import { MessageCircle, Send, Smile, Trash2, Users, Volume2, VolumeX } from "lucide-react";
 import { toast } from "sonner";
-import { BlookArt } from "@/components/market/blook-art";
+import { PlayerAvatar } from "@/components/market/player-avatar";
+import { BadgeInfo } from "@/components/market/badge-info";
+import { badgesByPlayer, chatBadgesQuery } from "@/lib/badges";
 import { PlayerPageError, PlayerShell } from "@/components/market/player-shell";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -30,6 +32,7 @@ export const Route = createFileRoute("/_authenticated/chat")({
     context.queryClient.ensureQueryData(chatMessagesQuery(context.user.id)),
     context.queryClient.ensureQueryData(chatMutesQuery(context.user.id)),
     context.queryClient.ensureQueryData(onlinePlayersQuery(context.user.id)),
+    context.queryClient.ensureQueryData(chatBadgesQuery),
   ]),
   component: ChatPage,
   errorComponent: PlayerPageError,
@@ -43,6 +46,8 @@ function ChatPage() {
   const { data: players } = useSuspenseQuery(onlinePlayersQuery(user.id));
   const { data: isAdmin } = useSuspenseQuery(isAdminQuery(user.id));
   const { data: catalog } = useSuspenseQuery(catalogQuery);
+  const { data: earnedBadges } = useSuspenseQuery(chatBadgesQuery);
+  const playerBadges = badgesByPlayer(earnedBadges);
   const connected = useChatLive(user.id);
   const muted = mutes.some((m) => m.user_id === user.id);
   const [draft, setDraft] = useState("");
@@ -135,9 +140,9 @@ function ChatPage() {
     });
   }
 
-  function avatar(id: string | null) {
+  function avatar(id: string | null, imagePath: string | null = null) {
     const blook = catalog.blooks.find((b) => b.id === id);
-    return <BlookArt hue={blook?.hue ?? 0} feature={blook?.feature ?? "plain"} />;
+    return <PlayerAvatar imagePath={imagePath} alt="Player profile picture" hue={blook?.hue ?? 0} feature={blook?.feature ?? "plain"} />;
   }
 
   return <PlayerShell>
@@ -185,10 +190,11 @@ function ChatPage() {
           const isMe = m.user_id === user.id;
           const isPlayerMuted = mutes.some((mute) => mute.user_id === m.user_id);
           return <article key={m.id} data-message-id={m.id} className="group flex min-w-0 gap-2 sm:gap-3">
-            <div className="mt-1 size-9 shrink-0 sm:size-10">{avatar(m.avatar_blook_id)}</div>
+            <div className="mt-1 size-9 shrink-0 sm:size-10">{avatar(m.avatar_blook_id, m.avatar_image_path)}</div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-baseline gap-x-2 text-xs">
                 <span className="break-all font-extrabold text-foreground">{m.username}{isMe ? " (you)" : ""}</span>
+                {(playerBadges.get(m.user_id) ?? []).map((earned) => <BadgeInfo key={earned.badge_id} badge={earned.badge} />)}
                 <time dateTime={m.created_at} title={new Date(m.created_at).toLocaleString()} className="text-muted-foreground">{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time>
                 {isPlayerMuted && <span className="text-destructive">Muted</span>}
               </div>

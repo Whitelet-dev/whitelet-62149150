@@ -11,11 +11,11 @@ export function PlayerAvatar({
   alt,
   className,
 }: {
-  imagePath?: string | null;
+  imagePath?: string | null | undefined;
   hue: number;
   feature: string;
   alt: string;
-  className?: string;
+  className?: string | undefined;
 }) {
   const { data: signedUrl } = useQuery({
     ...profilePictureUrlQuery(imagePath ?? ""),
@@ -25,5 +25,5 @@ export function PlayerAvatar({
   if (imagePath && signedUrl) {
     return <img src={signedUrl} alt={alt} className={cn("h-full w-full rounded-[inherit] object-cover", className)} />;
   }
-  return <BlookArt hue={hue} feature={feature} className={className} />;
+  return <BlookArt hue={hue} feature={feature} {...(className ? { className } : {})} />;
 }
