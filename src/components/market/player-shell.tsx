@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { isAdminQuery, walletQuery } from "@/lib/player-queries";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { onlinePlayersQuery } from "@/lib/chat";
+import { onlineCountQuery } from "@/lib/chat";
 import { usePlayerActivity } from "@/hooks/use-player-activity";
 
 /** Sizes are pixels from the owner's 945x708 Scratch market screen, scaled to the window. */
@@ -159,7 +159,7 @@ function PlayerCorner() {
   const { user } = useRouteContext({ from: "/_authenticated" });
   const { data: tokens } = useSuspenseQuery(walletQuery(user.id));
   usePlayerActivity(user.id);
-  const { data: online } = useQuery(onlinePlayersQuery(user.id));
+  const { data: online } = useQuery(onlineCountQuery(user.id));
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -175,7 +175,7 @@ function PlayerCorner() {
   return (
     <div className="absolute z-30 flex items-start" style={{ top: u(8), right: u(10), gap: u(8) }}>
       <Button asChild variant="ghost" className={pill} style={{ height: u(30), paddingInline: u(8), fontSize: u(17) }}>
-        <Link to="/chat" title="Online players and chat" aria-label={`${online?.length ?? 0} online — open chat`}><Users aria-hidden="true" /> {online?.length ?? 0}</Link>
+        <Link to="/chat" title="Online player count and chat" aria-label={`${online ?? 0} online — open chat`}><Users aria-hidden="true" /> {online ?? 0}</Link>
       </Button>
       <span
         className={pill}

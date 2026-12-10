@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { onlinePlayersQuery } from "@/lib/chat";
+import { onlineCountQuery } from "@/lib/chat";
 
 export function usePlayerActivity(userId: string) {
   const queryClient = useQueryClient();
@@ -10,7 +10,7 @@ export function usePlayerActivity(userId: string) {
     async function heartbeat() {
       if (stopped || document.visibilityState === "hidden") return;
       const { error } = await supabase.rpc("chat_heartbeat");
-      if (!error && !stopped) void queryClient.invalidateQueries({ queryKey: onlinePlayersQuery(userId).queryKey });
+      if (!error && !stopped) void queryClient.invalidateQueries({ queryKey: onlineCountQuery(userId).queryKey });
     }
     void heartbeat();
     const interval = window.setInterval(() => void heartbeat(), 25_000);

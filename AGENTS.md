@@ -33,7 +33,7 @@ use the editor.
 
 - Shared chat writes and moderation use authenticated, role-checked database RPCs; private data-free broadcasts refetch messages/mutes, and server-timestamped heartbeats count unique online players across signed-in pages. Why: identities, mute enforcement and online counts must not trust browser claims or expose private profiles.
 
-- Profile and Stats share a browser-safe profile view and owner-scoped Query data; profile pictures save an owned blook ID or an owner-folder private upload, while lifetime totals remain database-maintained. Why: both screens must stay consistent without allowing players to edit counters or access another player's uploads for modification.
+- Profile and Stats share a browser-safe profile view and owner-scoped Query data; profile pictures save an owned blook ID or an owner-folder private upload, with image reads through authenticated server functions instead of signed URLs, while lifetime totals remain database-maintained. Why: both screens must stay consistent without allowing players to edit counters, modify another player's uploads, or retain bearer image links after sign-out.
 - Badge artwork uses a shared CDN registry with stable catalog IDs; artwork updates never replace catalog rows or player awards, and missing revised drawings retain previous artwork. Why: gallery, chat, and admin must share art while preserving earned badges.
 
 - Custom collectible drawings use CDN asset pointers keyed by the catalog's feature field in a browser-safe artwork registry, shared by Market, Icons, and Admin; why: every view must render the same collectible without modifying generated database types.

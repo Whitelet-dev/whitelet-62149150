@@ -31,9 +31,19 @@ export const playerBadgesQuery = (userId: string) => queryOptions({
 export const chatBadgesQuery = queryOptions({
   queryKey: ["chat-badges"],
   queryFn: async () => {
-    const { data, error } = await supabase.from("player_badges").select(earnedBadgeSelection);
-    if (error) throw error;
-    return data as EarnedBadge[];
+    const [awards, catalog] = await Promise.all([
+      supabase.rpc("chat_visible_badges"),
+      supabase.from("badges").select("*"),
+    ]);
+    if (awards.error) throw awards.error;
+    if (catalog.error) throw catalog.error;
+    const badges = new Map(catalog.data.map((badge) => [badge.id, badge]));
+    const rows: EarnedBadge[] = [];
+    for (const award of awards.data) {
+      const badge = badges.get(award.badge_id);
+      if (badge) rows.push({ ...award, badge });
+    }
+    return rows;
   },
   staleTime: 10_000,
   refetchInterval: 15_000,

@@ -463,6 +463,7 @@ export type Database = {
       chat_delete_message: { Args: { _message_id: string }; Returns: undefined }
       chat_heartbeat: { Args: Record<PropertyKey, never>; Returns: undefined }
       chat_leave: { Args: Record<PropertyKey, never>; Returns: undefined }
+      chat_online_count: { Args: Record<PropertyKey, never>; Returns: number }
       chat_online_players: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -475,6 +476,18 @@ export type Database = {
       chat_set_mute: {
         Args: { _muted: boolean; _username: string }
         Returns: undefined
+      }
+      chat_visible_badges: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          badge_id: string
+          earned_at: string
+          user_id: string
+        }[]
+      }
+      current_user_has_role: {
+        Args: { _role: Database["public"]["Enums"]["app_role"] }
+        Returns: boolean
       }
       has_role: {
         Args: {

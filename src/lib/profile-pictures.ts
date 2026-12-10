@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import { supabase } from "@/integrations/supabase/client";
+import { getProfilePictureDataUrl } from "@/lib/profile-pictures.functions";
 
 export const PROFILE_PICTURE_BUCKET = "profile-pictures";
 export const MAX_PROFILE_PICTURE_BYTES = 2 * 1024 * 1024;
@@ -32,14 +32,10 @@ export function newProfilePicturePath(userId: string, type: string, id: string =
   return `${userId}/${id}.${profilePictureExtension(type)}`;
 }
 
-/** Private uploads are readable by signed-in players through a one-hour signed URL. */
-export const profilePictureUrlQuery = (path: string) => queryOptions({
-  queryKey: ["profile-picture-url", path],
-  queryFn: async () => {
-    const { data, error } = await supabase.storage.from(PROFILE_PICTURE_BUCKET).createSignedUrl(path, 60 * 60);
-    if (error) throw error;
-    return data.signedUrl;
-  },
-  staleTime: 50 * 60_000,
-  gcTime: 60 * 60_000,
+/** Private image data is fetched through an authenticated request, never a bearer URL. */
+export const profilePictureDataQuery = (path: string) => queryOptions({
+  queryKey: ["profile-picture-data", path],
+  queryFn: () => getProfilePictureDataUrl({ data: path }),
+  staleTime: 5 * 60_000,
+  gcTime: 10 * 60_000,
 });

@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
-import { canSendChat, CHAT_MAX_LENGTH, chatMessageError, chatMessagesQuery, chatMutesQuery, onlinePlayersQuery } from "@/lib/chat";
+import { canSendChat, CHAT_MAX_LENGTH, chatMessageError, chatMessagesQuery, chatMutesQuery, onlineCountQuery } from "@/lib/chat";
 import { catalogQuery, ensurePlayerData, isAdminQuery } from "@/lib/player-queries";
 import { useChatLive } from "@/hooks/use-chat-live";
 import { cn } from "@/lib/utils";
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/chat")({
     ensurePlayerData(context.queryClient, context.user.id),
     context.queryClient.ensureQueryData(chatMessagesQuery(context.user.id)),
     context.queryClient.ensureQueryData(chatMutesQuery(context.user.id)),
-    context.queryClient.ensureQueryData(onlinePlayersQuery(context.user.id)),
+    context.queryClient.ensureQueryData(onlineCountQuery(context.user.id)),
     context.queryClient.ensureQueryData(chatBadgesQuery),
   ]),
   component: ChatPage,
@@ -43,7 +43,7 @@ function ChatPage() {
   const queryClient = useQueryClient();
   const { data: messages } = useSuspenseQuery(chatMessagesQuery(user.id));
   const { data: mutes } = useSuspenseQuery(chatMutesQuery(user.id));
-  const { data: players } = useSuspenseQuery(onlinePlayersQuery(user.id));
+  const { data: onlineCount } = useSuspenseQuery(onlineCountQuery(user.id));
   const { data: isAdmin } = useSuspenseQuery(isAdminQuery(user.id));
   const { data: catalog } = useSuspenseQuery(catalogQuery);
   const { data: earnedBadges } = useSuspenseQuery(chatBadgesQuery);
@@ -155,16 +155,9 @@ function ChatPage() {
             {connected ? "Live · Everyone" : "Connecting · Updates every 15s"}
           </p>
         </div>
-        <Popover>
-          <PopoverTrigger asChild><Button variant="outline" aria-label={`${players.length} players online`}><Users /> <span>{players.length} online</span></Button></PopoverTrigger>
-          <PopoverContent align="end" className="w-64">
-            <h2 className="mb-3 font-extrabold">Online players · {players.length}</h2>
-            <ul className="max-h-60 space-y-3 overflow-y-auto">
-              {players.map((p) => <li key={p.user_id} className="flex items-center gap-2"><span className="size-8 shrink-0">{avatar(p.avatar_blook_id)}</span><span className="min-w-0 break-all text-sm font-bold">{p.username}{p.user_id === user.id ? " (you)" : ""}</span></li>)}
-            </ul>
-            {!players.length && <p className="text-sm text-muted-foreground">No players online yet.</p>}
-          </PopoverContent>
-        </Popover>
+        <span role="status" aria-label={`${onlineCount} players online`} className="flex items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm font-medium">
+          <Users aria-hidden="true" /> {onlineCount} online
+        </span>
       </header>
 
       {isAdmin && <details className="shrink-0 border-b border-border bg-secondary/40 px-4 py-2 sm:px-6">

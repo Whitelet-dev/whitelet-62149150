@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { badgeCatalogQuery, chatBadgesQuery, playerBadgesQuery } from "@/lib/badges";
 import { PlayerPageError, PlayerShell } from "@/components/market/player-shell";
 import { supabase } from "@/integrations/supabase/client";
-import { blookGiftError, MAX_BLOOK_GIFT, MAX_TOKEN_GIFT, tokenGiftError } from "@/lib/admin";
+import { adminTargetError, blookGiftError, MAX_BLOOK_GIFT, MAX_TOKEN_GIFT, tokenGiftError } from "@/lib/admin";
 import { asRarity, RARITY_LABEL, RARITY_TEXT } from "@/lib/blooks";
 import {
   catalogQuery,
@@ -82,7 +82,7 @@ function AdminTools() {
   const queryClient = useQueryClient();
   const myName = profile?.username ?? "";
 
-  const [target, setTarget] = useState(myName);
+  const [target, setTarget] = useState("");
   const [tokens, setTokens] = useState("500");
   const [blookId, setBlookId] = useState(catalog.blooks[0]?.id ?? "");
   const [quantity, setQuantity] = useState("1");
@@ -101,8 +101,9 @@ function AdminTools() {
 
   function checkTarget(): string | null {
     const name = target.trim();
-    if (!name) {
-      toast.error("Type the username of the player to give to.");
+    const error = adminTargetError(name, myName);
+    if (error) {
+      toast.error(error);
       return null;
     }
     return name;
@@ -168,32 +169,24 @@ function AdminTools() {
   return (
     <>
       <h1 className="text-logo text-5xl text-logo-grey">Admin</h1>
-      <p className="mt-2 font-semibold text-muted-foreground">Give tokens and blooks to yourself or any player.</p>
+      <p className="mt-2 font-semibold text-muted-foreground">Give tokens, blooks, and badges to another player.</p>
 
       <section className="mt-8 rounded-3xl border border-border bg-card p-6 shadow-card">
         <label htmlFor="admin-target" className="font-display text-xl">
           Give to
         </label>
-        <div className="mt-2 flex gap-2">
+        <div className="mt-2">
           <input
             id="admin-target"
             value={target}
             onChange={(e) => setTarget(e.target.value)}
-            placeholder="Player username"
+            placeholder="Another player's username"
             autoComplete="off"
             className={inputClass}
           />
-          <button
-            type="button"
-            onClick={() => setTarget(myName)}
-            disabled={isMe}
-            className="shrink-0 rounded-2xl bg-secondary px-4 font-display text-lg text-secondary-foreground hover:brightness-95 disabled:opacity-50"
-          >
-            Me
-          </button>
         </div>
         <p className="mt-2 text-sm font-bold text-muted-foreground">
-          {isMe ? "You're giving to yourself." : `You're giving to ${target.trim() || "…"}.`}
+          {isMe ? "Choose another player, not yourself." : `You're giving to ${target.trim() || "…"}.`}
         </p>
       </section>
 

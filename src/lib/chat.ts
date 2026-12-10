@@ -35,10 +35,10 @@ export const chatMutesQuery = (userId: string) => queryOptions({
   staleTime: 10_000,
 });
 
-export const onlinePlayersQuery = (userId: string) => queryOptions({
-  queryKey: ["online-players", userId],
+export const onlineCountQuery = (userId: string) => queryOptions({
+  queryKey: ["online-count", userId],
   queryFn: async () => {
-    const { data, error } = await supabase.rpc("chat_online_players");
+    const { data, error } = await supabase.rpc("chat_online_count");
     if (error) throw error;
     return data;
   },

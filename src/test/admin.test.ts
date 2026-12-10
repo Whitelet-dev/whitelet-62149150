@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { blookGiftError, tokenGiftError } from "@/lib/admin";
+import { adminTargetError, blookGiftError, tokenGiftError } from "@/lib/admin";
 
 describe("admin token gifts", () => {
   it("allows 1 up to 1,000,000 tokens", () => {
@@ -21,5 +21,16 @@ describe("admin blook gifts", () => {
     expect(blookGiftError(1000)).toBeNull();
     expect(blookGiftError(1001)).not.toBeNull();
     expect(blookGiftError(0)).not.toBeNull();
+  });
+});
+
+describe("admin reward recipients", () => {
+  it("rejects the admin's own username regardless of capitalization", () => {
+    expect(adminTargetError("BaguetteCat7_", "baguettecat7_")).toBe("Choose another player, not yourself.");
+  });
+
+  it("allows another player's username and rejects an empty recipient", () => {
+    expect(adminTargetError("GageGibbons", "BaguetteCat7_")).toBeNull();
+    expect(adminTargetError("  ", "BaguetteCat7_")).not.toBeNull();
   });
 });

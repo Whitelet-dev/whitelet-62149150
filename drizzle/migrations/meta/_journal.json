@@ -92,6 +92,13 @@
       "when": 1796689050294,
       "tag": "0012_seed_scratch_badges",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796862915920,
+      "tag": "0013_secure_rewards_badges_profiles_and_presence",
+      "breakpoints": true
     }
   ]
 }
