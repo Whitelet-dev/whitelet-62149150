@@ -1,5 +1,6 @@
 # Roadmap
 
+- [ ] Finish Tester badge art, chat typing, admin badge removal, and Owner/Co-Owner-reviewed bans with profile inbox, timed lockout, and unban
 - [ ] Live shared chat, online players, full emoji picker and admin mute/delete/clear controls; verify between two signed-in players
 
 - [x] Replace Critter Box with 15 Emoji Pack blooks and listed rarities; transparent Outline/Emojicon; use crying drawing for Sob as owner confirmed; verified opening, all collection images, and phone dialog
