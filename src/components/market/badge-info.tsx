@@ -25,7 +25,7 @@ export function BadgeInfo({ badge, className }: { badge: Badge; className?: stri
           <BadgeArt artKey={badge.art_key} name={badge.name} />
         </Button>
       </PopoverTrigger>
-      <PopoverContent side="top" className="w-64" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <PopoverContent side="top" className="w-64" onOpenAutoFocus={(event) => event.preventDefault()} onCloseAutoFocus={(event) => event.preventDefault()} onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
         <div className="flex items-center gap-3">
           <span className="size-12 shrink-0"><BadgeArt artKey={badge.art_key} name={badge.name} /></span>
           <div>

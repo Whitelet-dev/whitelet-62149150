@@ -26,8 +26,10 @@ import epicIblooketArtist from "@/assets/badges/v3/epic-iblooket-artist.svg.asse
 import featuredIblooketArtist from "@/assets/badges/v3/featured-iblooket-artist.svg.asset.json";
 
 import bot from "@/assets/badges/v3/bot.svg.asset.json";
+import tester from "@/assets/badges/tester.svg.asset.json";
 
 export const BADGE_ART: Record<string, string> = {
+  "badge:tester": tester.url,
   "badge:bot": bot.url,
   "badge:moderator": moderator.url,
   "badge:silly-moderator": sillyModerator.url,

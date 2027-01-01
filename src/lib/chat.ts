@@ -13,6 +13,11 @@ export function canSendChat(isMuted: boolean, body: string) {
   return !isMuted && chatMessageError(body) === null;
 }
 
+/** Keep anything typed while the previous message is being sent. */
+export function draftAfterSend(currentDraft: string, sentDraft: string) {
+  return currentDraft === sentDraft ? "" : currentDraft;
+}
+
 export const chatMessagesQuery = (userId: string) => queryOptions({
   queryKey: ["chat-messages", userId],
   queryFn: async () => {

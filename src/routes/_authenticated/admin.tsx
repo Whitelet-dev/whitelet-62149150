@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { BlookArt } from "@/components/market/blook-art";
+import { AdminBanTools } from "@/components/market/admin-ban-tools";
 import { BadgeArt } from "@/components/market/badge-art";
 import { Button } from "@/components/ui/button";
 import { badgeCatalogQuery, chatBadgesQuery, playerBadgesQuery } from "@/lib/badges";
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
       { title: "Admin — Whitelet" },
-      { name: "description", content: "Whitelet owner tools: give tokens and blooks to players." },
+      { name: "description", content: "Whitelet admin tools: manage player rewards, request bans, and unban players." },
       { property: "og:title", content: "Admin — Whitelet" },
       { property: "og:description", content: "Whitelet owner tools." },
       { property: "og:type", content: "website" },
@@ -86,7 +87,7 @@ function AdminTools() {
   const [tokens, setTokens] = useState("500");
   const [blookId, setBlookId] = useState(catalog.blooks[0]?.id ?? "");
   const [quantity, setQuantity] = useState("1");
-  const [busy, setBusy] = useState<"tokens" | "blook" | "badge" | null>(null);
+  const [busy, setBusy] = useState<"tokens" | "blook" | "badge" | "take-badge" | "take-tokens" | null>(null);
   const [badgeId, setBadgeId] = useState(badges[0]?.id ?? "");
   const selectedBadge = badges.find((badge) => badge.id === badgeId);
 
@@ -148,6 +149,40 @@ function AdminTools() {
     refreshMine(row.player_username);
   }
 
+  async function takeTokens() {
+    const name = checkTarget();
+    if (!name || busy) return;
+    const amount = Number(tokens);
+    const validation = tokenGiftError(amount);
+    if (validation) return void toast.error(validation);
+    setBusy("take-tokens");
+    try {
+      const { data, error } = await supabase.rpc("admin_take_tokens", { _username: name, _amount: amount });
+      if (error) throw new Error(error.message);
+      const result = data?.[0];
+      if (!result) throw new Error("Couldn't take away tokens.");
+      toast.success(`Took ${result.tokens_taken.toLocaleString()} tokens from ${result.player_username}. They now have ${result.tokens_now.toLocaleString()}.`);
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Couldn't take away tokens."); }
+    finally { setBusy(null); }
+  }
+
+  async function takeBadge() {
+    const name = checkTarget();
+    if (!name || !badgeId || busy) return;
+    setBusy("take-badge");
+    try {
+      const { data, error } = await supabase.rpc("admin_take_badge", { _username: name, _badge_id: badgeId });
+      if (error) throw new Error(error.message);
+      const result = data?.[0];
+      if (!result) throw new Error("Couldn't remove that badge.");
+      toast.success(result.was_removed ? `Removed ${result.badge_name} from ${result.player_username}.` : `${result.player_username} doesn't have ${result.badge_name}. Automatic awards are blocked until you award it again.`);
+      void queryClient.invalidateQueries({ queryKey: chatBadgesQuery.queryKey });
+      void queryClient.invalidateQueries({ queryKey: ["player-badges"] });
+      void queryClient.invalidateQueries({ queryKey: ["ban-reviewer"] });
+    } catch (error) { toast.error(error instanceof Error ? error.message : (error as { message?: string }).message ?? "Couldn't remove that badge."); }
+    finally { setBusy(null); }
+  }
+
   async function giveBadge(event: FormEvent) {
     event.preventDefault();
     const name = checkTarget();
@@ -169,7 +204,7 @@ function AdminTools() {
   return (
     <>
       <h1 className="text-logo text-5xl text-logo-grey">Admin</h1>
-      <p className="mt-2 font-semibold text-muted-foreground">Give tokens, blooks, and badges to another player.</p>
+      <p className="mt-2 font-semibold text-muted-foreground">Manage another player's tokens and badges, request bans, and unban players.</p>
 
       <section className="mt-8 rounded-3xl border border-border bg-card p-6 shadow-card">
         <label htmlFor="admin-target" className="font-display text-xl">
@@ -226,6 +261,7 @@ function AdminTools() {
           <button type="submit" disabled={busy !== null} className={cn(giveButtonClass, "mt-6")}>
             {busy === "tokens" ? "Giving…" : "Give tokens"}
           </button>
+          <Button type="button" variant="destructive" disabled={busy !== null} className="mt-3 w-full" onClick={() => void takeTokens()}>{busy === "take-tokens" ? "Taking…" : "Take away coins"}</Button>
         </form>
 
         <form onSubmit={giveBlook} className="rounded-3xl border border-border bg-card p-6 shadow-card">
@@ -296,7 +332,9 @@ function AdminTools() {
           </div>
         </div>
         <Button type="submit" disabled={busy !== null || !badgeId} className={cn(giveButtonClass, "mt-5 h-auto")}>{busy === "badge" ? "Awarding…" : "Award badge"}</Button>
+        <Button type="button" variant="destructive" disabled={busy !== null || !badgeId} className="mt-3 w-full" onClick={() => void takeBadge()}>{busy === "take-badge" ? "Removing…" : "Take away badge"}</Button>
       </form>
+      <AdminBanTools userId={user.id} target={target} ownUsername={myName} />
     </>
   );
 }

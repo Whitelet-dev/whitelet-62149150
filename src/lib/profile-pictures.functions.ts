@@ -14,6 +14,8 @@ export const getProfilePictureDataUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((path: string) => profilePicturePath.parse(path))
   .handler(async ({ data: path, context }) => {
+    const { data: bans, error: banError } = await context.supabase.rpc("my_ban_status");
+    if (banError || bans.length > 0) throw new Error("That profile picture isn't available.");
     let allowed = path.startsWith(`${context.userId}/`);
 
     if (!allowed) {

@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { canSendChat, chatMessageError } from "@/lib/chat";
+import { canSendChat, chatMessageError, draftAfterSend } from "@/lib/chat";
 
 describe("chat sending", () => {
+  it("keeps text typed while a previous message is sending", () => {
+    expect(draftAfterSend("My next message", "Hello")).toBe("My next message");
+    expect(draftAfterSend("Hello", "Hello")).toBe("");
+  });
   it("allows players to post a message with emoji", () => {
     expect(canSendChat(false, "Hello everyone! 😀 🐱 🎉")).toBe(true);
   });

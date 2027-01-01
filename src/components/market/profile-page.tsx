@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useRouteContext } from "@tanstack/react-router";
-import { Award, Check, Coins, ImagePlus, PackageOpen, Upload, UserRound } from "lucide-react";
+import { Award, Check, Coins, ImagePlus, Mail, PackageOpen, Upload, UserRound } from "lucide-react";
 import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
@@ -126,6 +126,9 @@ export function ProfilePage({ title = "Profile" }: { title?: string }) {
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
               <Button asChild variant="secondary" className="scratch-btn font-scratch font-bold text-scratch-ink">
                 <Link to="/badges"><Award aria-hidden="true" /> Badges</Link>
+              </Button>
+              <Button asChild variant="secondary" className="scratch-btn font-scratch font-bold text-scratch-ink">
+                <Link to="/inbox"><Mail aria-hidden="true" /> Inbox</Link>
               </Button>
               <Button
                 variant="outline"

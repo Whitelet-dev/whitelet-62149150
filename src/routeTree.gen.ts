@@ -16,6 +16,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedBadgesRouteImport } from './routes/_authenticated/badges'
 import { Route as AuthenticatedBlooksRouteImport } from './routes/_authenticated/blooks'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
+import { Route as AuthenticatedInboxRouteImport } from './routes/_authenticated/inbox'
 import { Route as AuthenticatedMarketRouteImport } from './routes/_authenticated/market'
 import { Route as AuthenticatedPlayRouteImport } from './routes/_authenticated/play'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
@@ -55,6 +56,11 @@ const AuthenticatedChatRoute = AuthenticatedChatRouteImport.update({
   path: '/chat',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedInboxRoute = AuthenticatedInboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMarketRoute = AuthenticatedMarketRouteImport.update({
   id: '/market',
   path: '/market',
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/badges': typeof AuthenticatedBadgesRoute
   '/blooks': typeof AuthenticatedBlooksRoute
   '/chat': typeof AuthenticatedChatRoute
+  '/inbox': typeof AuthenticatedInboxRoute
   '/market': typeof AuthenticatedMarketRoute
   '/play': typeof AuthenticatedPlayRoute
   '/profile': typeof AuthenticatedProfileRoute
@@ -95,6 +102,7 @@ export interface FileRoutesByTo {
   '/badges': typeof AuthenticatedBadgesRoute
   '/blooks': typeof AuthenticatedBlooksRoute
   '/chat': typeof AuthenticatedChatRoute
+  '/inbox': typeof AuthenticatedInboxRoute
   '/market': typeof AuthenticatedMarketRoute
   '/play': typeof AuthenticatedPlayRoute
   '/profile': typeof AuthenticatedProfileRoute
@@ -109,6 +117,7 @@ export interface FileRoutesById {
   '/_authenticated/badges': typeof AuthenticatedBadgesRoute
   '/_authenticated/blooks': typeof AuthenticatedBlooksRoute
   '/_authenticated/chat': typeof AuthenticatedChatRoute
+  '/_authenticated/inbox': typeof AuthenticatedInboxRoute
   '/_authenticated/market': typeof AuthenticatedMarketRoute
   '/_authenticated/play': typeof AuthenticatedPlayRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
@@ -123,6 +132,7 @@ export interface FileRouteTypes {
     | '/badges'
     | '/blooks'
     | '/chat'
+    | '/inbox'
     | '/market'
     | '/play'
     | '/profile'
@@ -135,6 +145,7 @@ export interface FileRouteTypes {
     | '/badges'
     | '/blooks'
     | '/chat'
+    | '/inbox'
     | '/market'
     | '/play'
     | '/profile'
@@ -148,6 +159,7 @@ export interface FileRouteTypes {
     | '/_authenticated/badges'
     | '/_authenticated/blooks'
     | '/_authenticated/chat'
+    | '/_authenticated/inbox'
     | '/_authenticated/market'
     | '/_authenticated/play'
     | '/_authenticated/profile'
@@ -211,6 +223,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedChatRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/inbox': {
+      id: '/_authenticated/inbox'
+      path: '/inbox'
+      fullPath: '/inbox'
+      preLoaderRoute: typeof AuthenticatedInboxRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/market': {
       id: '/_authenticated/market'
       path: '/market'
@@ -247,6 +266,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBadgesRoute: typeof AuthenticatedBadgesRoute
   AuthenticatedBlooksRoute: typeof AuthenticatedBlooksRoute
   AuthenticatedChatRoute: typeof AuthenticatedChatRoute
+  AuthenticatedInboxRoute: typeof AuthenticatedInboxRoute
   AuthenticatedMarketRoute: typeof AuthenticatedMarketRoute
   AuthenticatedPlayRoute: typeof AuthenticatedPlayRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
@@ -258,6 +278,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBadgesRoute: AuthenticatedBadgesRoute,
   AuthenticatedBlooksRoute: AuthenticatedBlooksRoute,
   AuthenticatedChatRoute: AuthenticatedChatRoute,
+  AuthenticatedInboxRoute: AuthenticatedInboxRoute,
   AuthenticatedMarketRoute: AuthenticatedMarketRoute,
   AuthenticatedPlayRoute: AuthenticatedPlayRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,

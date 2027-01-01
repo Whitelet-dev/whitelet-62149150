@@ -1,0 +1,7 @@
+CREATE OR REPLACE FUNCTION public.is_player_banned(_player uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$ SELECT EXISTS(SELECT 1 FROM public.player_bans b WHERE b.user_id=_player AND b.revoked_at IS NULL AND (b.expires_at IS NULL OR b.expires_at>now())); $$;
+REVOKE ALL ON FUNCTION public.is_player_banned(uuid) FROM PUBLIC,anon,authenticated; GRANT EXECUTE ON FUNCTION public.is_player_banned(uuid) TO service_role;
+CREATE OR REPLACE FUNCTION public.is_current_player_banned() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$ SELECT public.is_player_banned(auth.uid()); $$;
+REVOKE ALL ON FUNCTION public.is_current_player_banned() FROM PUBLIC,anon; GRANT EXECUTE ON FUNCTION public.is_current_player_banned() TO authenticated,service_role;
+ALTER POLICY "Banned players cannot read chat" ON public.chat_messages USING(NOT public.is_current_player_banned());
+CREATE POLICY "Active bans block picture access" ON storage.objects AS RESTRICTIVE FOR ALL TO authenticated USING(NOT public.is_current_player_banned()) WITH CHECK(NOT public.is_current_player_banned());
+DO $$ DECLARE t text; BEGIN FOREACH t IN ARRAY ARRAY['profiles','wallets','player_blooks','player_stats','player_badges','chat_mutes'] LOOP EXECUTE format('CREATE POLICY "Active bans block player data" ON public.%I AS RESTRICTIVE FOR ALL TO authenticated USING (NOT public.is_current_player_banned()) WITH CHECK (NOT public.is_current_player_banned())',t); END LOOP; END $$;

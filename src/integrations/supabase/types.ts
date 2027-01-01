@@ -14,6 +14,40 @@ export type Database = {
   }
   public: {
     Tables: {
+      badge_removals: {
+        Row: {
+          badge_id: string
+          removed_by: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          badge_id: string
+          removed_by: string
+          user_id: string
+        }
+        Update: {
+          badge_id?: string
+          removed_by?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "badge_removals_badge_id_fkey"
+            columns: ["badge_id"]
+            isOneToOne: false
+            referencedRelation: "badges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "badge_removals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       badges: {
         Row: {
           art_key: string
@@ -44,6 +78,64 @@ export type Database = {
           unlock_threshold?: number | null
         }
         Relationships: []
+      }
+      ban_requests: {
+        Row: {
+          created_at: string
+          duration_minutes: number | null
+          id: number
+          reason: string
+          requested_by: string
+          requester_username: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          target_id: string
+          target_username: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          duration_minutes?: number | null
+          id?: never
+          reason: string
+          requested_by: string
+          requester_username: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          target_id: string
+          target_username: string
+        }
+        Update: {
+          created_at?: string
+          duration_minutes?: number | null
+          id?: never
+          reason?: string
+          requested_by?: string
+          requester_username?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          target_id?: string
+          target_username?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ban_requests_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ban_requests_target_id_fkey"
+            columns: ["target_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       blooks: {
         Row: {
@@ -268,6 +360,55 @@ export type Database = {
           },
         ]
       }
+      player_bans: {
+        Row: {
+          approved_by: string
+          expires_at: string | null
+          reason: string
+          request_id: number | null
+          revoked_at: string | null
+          revoked_by: string | null
+          starts_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_by: string
+          expires_at?: string | null
+          reason: string
+          request_id?: number | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          starts_at?: string
+          user_id: string
+        }
+        Update: {
+          approved_by?: string
+          expires_at?: string | null
+          reason?: string
+          request_id?: number | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          starts_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_bans_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "ban_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_bans_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       player_blooks: {
         Row: {
           blook_id: string
@@ -428,6 +569,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_active_bans: {
+        Args: { _before?: string }
+        Returns: {
+          expires_at: string
+          reason: string
+          username: string
+        }[]
+      }
       admin_give_badge: {
         Args: { _badge_id: string; _username: string }
         Returns: {
@@ -451,6 +600,18 @@ export type Database = {
           tokens_now: number
         }[]
       }
+      admin_request_ban: {
+        Args: { _reason: string; _username: string }
+        Returns: number
+      }
+      admin_take_badge: {
+        Args: { _badge_id: string; _username: string }
+        Returns: {
+          badge_name: string
+          player_username: string
+          was_removed: boolean
+        }[]
+      }
       admin_take_tokens: {
         Args: { _amount: number; _username: string }
         Returns: {
@@ -459,6 +620,34 @@ export type Database = {
           tokens_taken: number
         }[]
       }
+      admin_unban_player: { Args: { _username: string }; Returns: boolean }
+      assert_not_banned: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      ban_inbox: {
+        Args: { _before?: number }
+        Returns: {
+          created_at: string
+          duration_minutes: number | null
+          id: number
+          reason: string
+          requested_by: string
+          requester_username: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          target_id: string
+          target_username: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "ban_requests"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      can_review_bans: { Args: Record<PropertyKey, never>; Returns: boolean }
       chat_clear: { Args: Record<PropertyKey, never>; Returns: number }
       chat_delete_message: { Args: { _message_id: string }; Returns: undefined }
       chat_heartbeat: { Args: Record<PropertyKey, never>; Returns: undefined }
@@ -496,6 +685,18 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_current_player_banned: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      is_player_banned: { Args: { _player: string }; Returns: boolean }
+      my_ban_status: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          expires_at: string
+          reason: string
+        }[]
+      }
       open_box: {
         Args: { _box_id: string }
         Returns: {
@@ -503,6 +704,14 @@ export type Database = {
           is_new: boolean
           tokens_left: number
         }[]
+      }
+      review_ban_request: {
+        Args: {
+          _accept: boolean
+          _duration_minutes?: number
+          _request_id: number
+        }
+        Returns: undefined
       }
       sync_automatic_badges: { Args: { _player: string }; Returns: undefined }
       sync_my_badges: { Args: Record<PropertyKey, never>; Returns: undefined }

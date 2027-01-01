@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
-import { canSendChat, CHAT_MAX_LENGTH, chatMessageError, chatMessagesQuery, chatMutesQuery, onlineCountQuery } from "@/lib/chat";
+import { canSendChat, CHAT_MAX_LENGTH, chatMessageError, chatMessagesQuery, chatMutesQuery, draftAfterSend, onlineCountQuery } from "@/lib/chat";
 import { catalogQuery, ensurePlayerData, isAdminQuery } from "@/lib/player-queries";
 import { useChatLive } from "@/hooks/use-chat-live";
 import { cn } from "@/lib/utils";
@@ -82,10 +82,11 @@ function ChatPage() {
     const errorText = chatMessageError(draft);
     if (errorText) return void toast.error(errorText);
     setSending(true);
+    const sentDraft = draft;
     try {
-      const { error } = await supabase.rpc("chat_send", { _body: draft.trim() });
+      const { error } = await supabase.rpc("chat_send", { _body: sentDraft.trim() });
       if (error) throw error;
-      setDraft("");
+      setDraft((current) => draftAfterSend(current, sentDraft));
       stickBottom.current = true;
       refresh();
       textarea.current?.focus();
@@ -204,7 +205,7 @@ function ChatPage() {
       <form onSubmit={send} className="shrink-0 border-t border-border bg-background px-3 py-3 sm:px-6 sm:py-4">
         {muted && <p role="alert" className="mb-2 text-sm font-bold text-destructive">You're muted. You can read chat, but an admin must unmute you to post.</p>}
         <label htmlFor="chat-draft" className="sr-only">Message</label>
-        <textarea id="chat-draft" ref={textarea} rows={2} value={draft} disabled={muted || sending} onChange={(e) => setDraft(e.target.value)} placeholder={muted ? "You are muted" : "Message everyone…"} className="block w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-sm leading-relaxed focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60" onKeyDown={(e) => {
+        <textarea id="chat-draft" ref={textarea} rows={2} value={draft} disabled={muted} onChange={(e) => setDraft(e.target.value)} placeholder={muted ? "You are muted" : "Message everyone…"} className="block w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-sm leading-relaxed focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60" onKeyDown={(e) => {
           if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (canSendChat(muted, draft)) void send(e); }
         }} />
         <div className="mt-2 flex items-center gap-2">
