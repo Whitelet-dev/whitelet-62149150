@@ -23,8 +23,8 @@ function earned(userId: string, badgeId: string, sortOrder: number): EarnedBadge
 describe("chat badges", () => {
   it("keeps all original artwork keys when adding Bot so earned badges still resolve", () => {
     const originalIds = ["moderator", "silly-moderator", "admin", "silly-admin", "owner", "co-owner", "whitelet-plus", "developer", "developer-v2", "artist", "pack-artist", "orange", "recognized", "one-month", "three-months", "six-months", "nine-months", "one-year", "original", "content-creator", "veteran", "picklet", "pride", "iblooket-artist", "epic-iblooket-artist", "featured-iblooket-artist"];
-    expect(Object.keys(BADGE_ART).sort()).toEqual([...originalIds, "bot", "tester"].map((id) => `badge:${id}`).sort());
-    expect(new Set(Object.values(BADGE_ART)).size).toBe(28);
+    expect(Object.keys(BADGE_ART).sort()).toEqual([...originalIds, "bot", "tester", "staff", "top-staff", "exclusive-staff", "advertiser", "10k-coins", "100k-coins", "1m-coins", "helper", "birthday", "booster"].map((id) => `badge:${id}`).sort());
+    expect(new Set(Object.values(BADGE_ART)).size).toBe(38);
   });
 
   it("preserves every existing award ID and timestamp while displaying Bot alongside them", () => {

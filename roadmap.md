@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Refresh supplied badge artwork, add all 25 uploaded badges, preserve awards, and convert all four Moderator/Admin variants to Staff
+
 - [ ] Finish Tester badge art, chat typing, admin badge removal, and Owner/Co-Owner-reviewed bans with profile inbox, timed lockout, and unban
 - [ ] Live shared chat, online players, full emoji picker and admin mute/delete/clear controls; verify between two signed-in players
 
