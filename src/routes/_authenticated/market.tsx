@@ -9,7 +9,7 @@ import { MarketStand } from "@/components/market/market-stand";
 import { PlayerPageError, PlayerShell, u } from "@/components/market/player-shell";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
-import { asRarity, boxOdds, canAfford, formatChance, RARITY_BG, RARITY_LABEL, RARITY_TEXT } from "@/lib/blooks";
+import { asRarity, boxOdds, canAfford, formatChance, marketIcon, RARITY_BG, RARITY_LABEL, RARITY_TEXT } from "@/lib/blooks";
 import { catalogQuery, ensurePlayerData, ownedQuery, statsQuery, walletQuery, type Box } from "@/lib/player-queries";
 import { cn } from "@/lib/utils";
 
@@ -104,11 +104,12 @@ function MarketPage() {
                   {box.name}
                 </span>
                 <span className="block" style={{ width: u(74), height: u(74) }}>
-                  <BoxArt hue={box.hue} />
+                  {marketIcon(box.id) ? <BlookArt hue={box.hue} feature={marketIcon(box.id)!.feature} /> : <BoxArt hue={box.hue} />}
                 </span>
+                {marketIcon(box.id) && <span className="font-bold text-rarity-mystical" style={{ fontSize: u(12) }}>Mystical</span>}
                 <span className="flex items-center font-scratch font-bold" style={{ fontSize: u(15), gap: u(4) }}>
                   <Coins style={{ width: u(15), height: u(15) }} aria-hidden="true" />
-                  {box.price}
+                    {box.price}
                 </span>
               </button>
             </li>
@@ -139,13 +140,13 @@ function MarketPage() {
               return (
                 <>
                   <div className="mx-auto h-24 w-24">
-                    <BoxArt hue={box.hue} />
+                    {marketIcon(box.id) ? <BlookArt hue={box.hue} feature={marketIcon(box.id)!.feature} /> : <BoxArt hue={box.hue} />}
                   </div>
                   <DialogTitle className="font-display text-2xl">{box.name}</DialogTitle>
                   <DialogDescription className="font-bold text-muted-foreground">
-                    {unlocked}/{blooks.length} unlocked
+                    {marketIcon(box.id) ? "Mystical · Guaranteed icon" : `${unlocked}/${blooks.length} unlocked`}
                   </DialogDescription>
-                  <ul className="max-h-[40dvh] space-y-1.5 overflow-y-auto text-left" aria-label={`What's inside the ${box.name}`}>
+                  {!marketIcon(box.id) && <ul className="max-h-[40dvh] space-y-1.5 overflow-y-auto text-left" aria-label={`What's inside the ${box.name}`}>
                     {blooks.map((b) => {
                       const rarity = asRarity(b.rarity);
                       const has = !!owned[b.id];
@@ -162,9 +163,9 @@ function MarketPage() {
                         </li>
                       );
                     })}
-                  </ul>
+                  </ul>}
                   <button type="button" onClick={() => openBox(box)} disabled={!affordable} className={cn(openButton, "mt-2")}>
-                    Open <Coins className="h-5 w-5" aria-hidden="true" /> {box.price}
+                    {marketIcon(box.id) ? "Buy" : "Open"} <Coins className="h-5 w-5" aria-hidden="true" /> {box.price}
                   </button>
                   {!affordable && <p className="text-sm font-bold text-destructive">Not enough tokens</p>}
                 </>
@@ -175,7 +176,7 @@ function MarketPage() {
               <DialogTitle className="font-display text-2xl">Opening {reveal.box.name}…</DialogTitle>
               <DialogDescription className="sr-only">Your box is opening.</DialogDescription>
               <div className="animate-box-shake mx-auto my-6 h-40 w-40">
-                <BoxArt hue={reveal.box.hue} />
+                {marketIcon(reveal.box.id) ? <BlookArt hue={reveal.box.hue} feature={marketIcon(reveal.box.id)!.feature} /> : <BoxArt hue={reveal.box.hue} />}
               </div>
             </>
           )}
@@ -218,7 +219,7 @@ function MarketPage() {
                       disabled={!affordable}
                       className={openButton}
                     >
-                      Open another <Coins className="h-5 w-5" aria-hidden="true" /> {reveal.box.price}
+                      {marketIcon(reveal.box.id) ? "Buy another" : "Open another"} <Coins className="h-5 w-5" aria-hidden="true" /> {reveal.box.price}
                     </button>
                     <button
                       type="button"

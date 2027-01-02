@@ -1,4 +1,17 @@
+import newYearArt from "@/assets/collectibles/2027.svg.asset.json";
+
 /** Pure helpers for boxes, blooks and rarities (no network, safe to unit test). */
+export const MARKET_ICONS = {
+  "2027": { name: "2027", price: 750, rarity: "mystical", feature: "icon:2027", art: newYearArt },
+} as const;
+
+export function marketIcon(id: string) {
+  return id === "2027" ? MARKET_ICONS["2027"] : undefined;
+}
+
+export function marketIconArt(feature: string) {
+  return feature === MARKET_ICONS["2027"].feature ? MARKET_ICONS["2027"] : undefined;
+}
 
 export type Rarity = "uncommon" | "rare" | "epic" | "legendary" | "chroma" | "mystical";
 
